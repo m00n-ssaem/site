@@ -5,19 +5,18 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>m00n 웹앱 모음</title>
-  
+
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-  
+
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
   <style>
-    /* 라틴 문자는 Fredoka, 한글은 Pretendard가 우선 적용되도록 폰트 스택 지정 (가독성 개선 핵심) */
     * { font-family: 'Fredoka', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
     body { box-sizing: border-box; line-height: 1.6; letter-spacing: -0.01em; }
     .glass-card {
@@ -25,46 +24,79 @@
       border: 1.5px solid rgba(255,255,255,0.5);
       box-shadow: 0 4px 6px rgba(0,0,0,0.05);
     }
-    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); filter: brightness(0.95); }
-    .card-hover:hover .action-btns { opacity: 1; }
     .modal-backdrop { background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
-    .site-name { line-height: 1.4; }
+
+    /* 탭 */
+    .tab-row { scrollbar-width: none; }
+    .tab-row::-webkit-scrollbar { display: none; }
+    .tab-btn { white-space: nowrap; transition: all .15s; }
+
+    /* 아이콘 타일 */
+    .tile { transition: transform .18s, box-shadow .18s; }
+    .tile:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.14); }
+    .tile:active { transform: scale(0.97); }
+    .icon-box {
+      aspect-ratio: 1 / 1;
+      border-radius: 24%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(2rem, 8vw, 2.9rem);
+      line-height: 1;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.06);
+    }
+    .tile-name {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; line-height: 1.3; word-break: keep-all;
+    }
+    .new-badge {
+      position: absolute; top: -6px; left: -6px;
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: 700;
+      padding: 1px 7px; border-radius: 999px; box-shadow: 0 2px 4px rgba(0,0,0,.15);
+    }
+    .emoji-pick { font-size: 1.4rem; line-height: 1; padding: 6px; border-radius: 10px; }
+    .emoji-pick:hover { background: #ccfbf1; }
   </style>
  </head>
  <body class="h-full overflow-auto" style="background: linear-gradient(135deg, #b2f5ea 0%, #38b2ac 100%);">
   <div class="w-full min-h-full flex flex-col">
-   
+
    <header class="w-full py-6 px-4 text-center text-white flex flex-col items-center" style="background: linear-gradient(90deg, #319795, #2c7a7b);">
     <h1 id="app-title" class="text-2xl md:text-3xl font-bold drop-shadow">m00n 웹앱 모음</h1>
     <p id="welcome-msg" class="mt-2 text-lg font-medium mb-4 drop-shadow">오늘도 화이팅! 💪</p>
-    
+
     <button onclick="openMainQRModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white/20 hover:bg-white/30 rounded-full transition text-sm font-semibold shadow-sm backdrop-blur-sm border border-white/30">
       <i data-lucide="qr-code" style="width:18px;height:18px;"></i> 메인 화면 QR코드 보기
     </button>
    </header>
-   
-   <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8">
-    <div class="mb-8 flex flex-wrap gap-3 justify-center items-center">
-     <label for="subject-filter" class="text-white font-semibold">과목 선택:</label> 
-     <select id="subject-filter" class="px-4 py-2 rounded-lg border border-teal-300 bg-white text-teal-700 font-semibold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"> 
-       <option value="">전체 보기</option> 
-     </select>
+
+   <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+
+    <!-- 검색 -->
+    <div class="max-w-md mx-auto mb-4 relative">
+      <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-teal-500" style="width:18px;height:18px;"></i>
+      <input id="search-input" type="text" placeholder="웹앱 이름이나 태그로 찾기"
+        class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white/95 text-teal-900 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 placeholder:text-teal-400">
     </div>
-    
-    <div id="card-grid" class="mb-8"></div>
-    
+
+    <!-- 분류 탭 -->
+    <div id="cat-tabs" class="tab-row flex gap-2 overflow-x-auto pb-1 mb-2 justify-start sm:justify-center"></div>
+    <!-- 과목 칩 (교과 선택 시) -->
+    <div id="subject-chips" class="tab-row flex gap-2 overflow-x-auto pb-1 mb-4 justify-start sm:justify-center hidden"></div>
+
+    <div id="card-grid" class="mt-4 mb-8"></div>
+
     <div id="add-btn-container" class="text-center hidden">
-      <button onclick="openModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold text-lg shadow-lg hover:scale-105 transition-transform" style="background: linear-gradient(90deg, #319795, #2c7a7b);"> 
-        <i data-lucide="plus-circle" style="width:22px;height:22px;"></i> 새로운 사이트 추가하기 
+      <button onclick="openModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold text-lg shadow-lg hover:scale-105 transition-transform" style="background: linear-gradient(90deg, #319795, #2c7a7b);">
+        <i data-lucide="plus-circle" style="width:22px;height:22px;"></i> 새로운 사이트 추가하기
       </button>
     </div>
-    
+
     <div id="loading" class="text-center py-12 text-white text-lg">불러오는 중...</div>
    </main>
 
    <footer class="w-full py-5 text-center text-teal-800 font-medium text-lg flex flex-col justify-center items-center gap-2">
     <p id="footer-text">행복한 학교생활을 응원합니다! 💚</p>
-    <button onclick="openPinModal()" class="text-2xl hover:scale-110 transition-transform cursor-pointer mt-2" title="관리자 모드">🔒</button>
+    <button id="admin-btn" onclick="toggleAdmin()" class="text-2xl hover:scale-110 transition-transform cursor-pointer mt-2" title="관리자 로그인">🔒</button>
+    <p id="admin-status" class="text-xs text-teal-700 hidden"></p>
    </footer>
   </div>
 
@@ -76,11 +108,11 @@
     </button>
     <h2 class="text-2xl font-bold text-teal-800 mb-1">우리 반 웹앱 모음</h2>
     <p class="text-sm text-teal-600 mb-6 font-medium">학생들에게 화면을 비춰주세요!</p>
-    
+
     <div class="flex flex-col justify-center items-center mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-inner min-h-[220px]">
       <img id="main-qrcode" class="rounded-lg shadow-sm hidden" alt="메인 QR코드">
     </div>
-    
+
     <button onclick="executeMainQRDownload()" class="inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition font-bold w-full shadow-md text-lg">
       <i data-lucide="download" style="width:20px;height:20px;"></i> 이미지 다운로드
     </button>
@@ -89,13 +121,22 @@
 
   <!-- 사이트 상세 정보 모달 -->
   <div id="info-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-md relative max-h-[90vh] overflow-y-auto" style="background: rgba(255,255,255,0.95);">
+   <div class="glass-card rounded-2xl p-6 w-full max-w-md relative max-h-[90vh] overflow-y-auto" style="background: rgba(255,255,255,0.97);">
     <button onclick="closeInfoModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition">
       <i data-lucide="x" style="width:24px;height:24px;"></i>
     </button>
-    <div class="text-sm font-bold text-teal-700 mb-1 uppercase" id="info-subject"></div>
-    <h2 class="text-2xl font-bold text-teal-800 mb-4" id="info-title"></h2>
-    
+
+    <div class="flex items-center gap-4 mb-4 pr-8">
+      <div id="info-icon" class="icon-box w-16 flex-shrink-0" style="font-size:2.2rem;"></div>
+      <div class="min-w-0">
+        <div id="info-subject" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full mb-1"></div>
+        <h2 class="text-2xl font-bold text-teal-800 leading-tight" id="info-title"></h2>
+      </div>
+    </div>
+
+    <p id="info-desc" class="text-teal-900 mb-3 hidden"></p>
+    <div id="info-tags" class="flex flex-wrap gap-1.5 mb-4 hidden"></div>
+
     <div class="space-y-4">
       <div>
         <label class="block text-sm font-medium text-teal-700 mb-1">사이트 주소</label>
@@ -106,24 +147,22 @@
           </button>
         </div>
       </div>
-      
+
       <div class="flex flex-col items-center justify-center p-5 bg-white rounded-xl border border-teal-100 shadow-inner min-h-[220px]" id="qr-container">
         <span class="text-sm font-bold text-teal-700 mb-3">📱 바로 접속하는 QR코드</span>
         <img id="info-qrcode" class="mb-4 rounded-lg shadow-sm border border-gray-100 hidden" alt="사이트 QR코드">
-
         <button onclick="downloadInfoQR()" class="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-100 transition text-sm font-semibold w-full justify-center shadow-sm">
           <i data-lucide="download" style="width:16px;height:16px;"></i> 이미지 파일로 다운로드
         </button>
       </div>
-      
-      <!-- ✅ 추가 링크 (수정됨) -->
+
       <div id="info-extra-container" class="hidden">
         <a id="info-extra-btn" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg hover:bg-purple-100 transition text-sm font-semibold w-full justify-center shadow-sm">
           <i data-lucide="link" style="width:18px;height:18px;"></i> 추가 링크 바로가기
         </a>
       </div>
     </div>
-    
+
     <div class="mt-6 text-center">
       <a id="info-visit-btn" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-lg text-white font-bold hover:opacity-90 transition shadow-md" style="background: linear-gradient(90deg, #319795, #2c7a7b);">
         <i data-lucide="external-link" style="width:18px;height:18px;"></i> 사이트 바로가기
@@ -132,57 +171,64 @@
    </div>
   </div>
 
-  <!-- 관리자 인증 모달 -->
-  <div id="pin-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-xs text-center" style="background: rgba(255,255,255,0.95);">
-    <h2 class="text-xl font-bold text-teal-800 mb-4">관리자 인증</h2>
-    <input id="pin-input" type="password" placeholder="PIN 번호 입력" class="w-full px-4 py-2 mb-4 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-center text-lg tracking-widest" onkeydown="if(event.key === 'Enter') submitPin()">
-    <div class="flex gap-3">
-      <button onclick="closePinModal()" class="flex-1 py-2 rounded-lg border border-teal-300 text-teal-700 font-medium hover:bg-teal-50 transition">취소</button> 
-      <button onclick="submitPin()" class="flex-1 py-2 rounded-lg text-white font-medium hover:opacity-90 transition" style="background:#319795;">확인</button>
-    </div>
-   </div>
-  </div>
-
   <!-- 사이트 추가/수정 모달 -->
   <div id="modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto" style="background: rgba(255,255,255,0.95);">
+   <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto" style="background: rgba(255,255,255,0.97);">
     <h2 class="text-xl font-bold text-teal-800 mb-4">새로운 사이트 추가</h2>
     <form id="add-form" class="space-y-4">
      <div>
-       <label for="subject-input" class="block text-sm font-medium text-teal-700 mb-1">과목 (선택 또는 직접 입력)</label> 
-       <input id="subject-input" type="text" list="subject-options" placeholder="과목 입력" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
-       <datalist id="subject-options">
-         <option value="국어"></option>
-         <option value="수학"></option>
-         <option value="영어"></option>
-         <option value="사회"></option>
-         <option value="과학"></option>
-         <option value="체육"></option>
-         <option value="음악"></option>
-         <option value="미술"></option>
-         <option value="도덕"></option>
-         <option value="창체"></option>
-         <option value="실과"></option>
-         <option value="학급방"></option>
-       </datalist>
+       <label for="name-input" class="block text-sm font-medium text-teal-700 mb-1">사이트명 (필수)</label>
+       <input id="name-input" type="text" placeholder="예: 캔트스탑" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
      <div>
-       <label for="name-input" class="block text-sm font-medium text-teal-700 mb-1">사이트명</label> 
-       <input id="name-input" type="text" placeholder="예: 네이버 클래스" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
-     </div>
-     <div>
-       <label for="url-input" class="block text-sm font-medium text-teal-700 mb-1">URL (필수)</label> 
+       <label for="url-input" class="block text-sm font-medium text-teal-700 mb-1">URL (필수)</label>
        <input id="url-input" type="text" placeholder="예: https://naver.com" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
-     <!-- ✅ 추가 링크 입력 항목 (명칭 변경) -->
+
+     <div class="grid grid-cols-2 gap-3">
+       <div>
+         <label for="category-input" class="block text-sm font-medium text-teal-700 mb-1">분류</label>
+         <select id="category-input" class="w-full px-3 py-2 rounded-lg border border-teal-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></select>
+       </div>
+       <div>
+         <label for="subject-input" class="block text-sm font-medium text-teal-700 mb-1">과목 <span class="text-teal-500 font-normal">(교과일 때)</span></label>
+         <input id="subject-input" type="text" list="subject-options" placeholder="예: 수학" class="w-full px-3 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+         <datalist id="subject-options">
+           <option value="국어"></option><option value="수학"></option><option value="영어"></option>
+           <option value="사회"></option><option value="과학"></option><option value="체육"></option>
+           <option value="음악"></option><option value="미술"></option><option value="도덕"></option>
+           <option value="창체"></option><option value="실과"></option><option value="학급방"></option>
+         </datalist>
+       </div>
+     </div>
+     <div id="auto-hint" class="text-xs text-teal-600 -mt-2 hidden"></div>
+
      <div>
-       <label for="extra-input" class="block text-sm font-medium text-teal-700 mb-1">추가 링크 (선택)</label> 
+       <label for="icon-input" class="block text-sm font-medium text-teal-700 mb-1">아이콘 <span class="text-teal-500 font-normal">(비우면 자동)</span></label>
+       <div class="flex items-center gap-2">
+         <input id="icon-input" type="text" maxlength="4" placeholder="🙂" class="w-16 text-center text-2xl px-2 py-1 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+         <div id="emoji-picks" class="flex flex-wrap gap-0.5"></div>
+       </div>
+     </div>
+
+     <div>
+       <label for="desc-input" class="block text-sm font-medium text-teal-700 mb-1">한 줄 설명 <span class="text-teal-500 font-normal">(선택)</span></label>
+       <input id="desc-input" type="text" maxlength="60" placeholder="예: 주사위 조합으로 먼저 3줄을 완성하는 확률 게임" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+     </div>
+
+     <div>
+       <label class="block text-sm font-medium text-teal-700 mb-1">태그 <span class="text-teal-500 font-normal">(선택)</span></label>
+       <div id="tag-checks" class="flex flex-wrap gap-2"></div>
+     </div>
+
+     <div>
+       <label for="extra-input" class="block text-sm font-medium text-teal-700 mb-1">추가 링크 <span class="text-teal-500 font-normal">(선택)</span></label>
        <input id="extra-input" type="text" placeholder="예: 학습지, 안내문, 관련 링크 등" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
+
      <div id="form-error" class="text-red-500 text-sm hidden font-semibold"></div>
      <div class="flex gap-3 pt-2">
-       <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-lg border border-teal-300 text-teal-700 font-medium hover:bg-teal-50 transition">취소</button> 
+       <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-lg border border-teal-300 text-teal-700 font-medium hover:bg-teal-50 transition">취소</button>
        <button type="submit" id="submit-btn" class="flex-1 py-2 rounded-lg text-white font-bold hover:opacity-90 transition shadow-md" style="background:#319795;">추가하기</button>
      </div>
     </form>
@@ -194,7 +240,7 @@
    <div class="glass-card rounded-2xl p-6 w-full max-w-sm text-center" style="background: rgba(255,255,255,0.9);">
     <p class="text-lg font-semibold text-gray-800 mb-4">이 사이트를 삭제할까요?</p>
     <div class="flex gap-3">
-      <button onclick="cancelDelete()" class="flex-1 py-2 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50">취소</button> 
+      <button onclick="cancelDelete()" class="flex-1 py-2 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50">취소</button>
       <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600">삭제</button>
     </div>
    </div>
@@ -203,6 +249,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDsilHl95yj_pcIIrTgSGUj1OBiqhL9CAY",
@@ -215,442 +262,515 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
     const sitesCollection = collection(db, "sites");
 
     let sites = [];
     let deleteTarget = null;
-    let currentFilter = '';
     let editTarget = null;
-    window.currentInfoUrl = ''; 
+    let currentCat = '';      // '' = 전체
+    let currentSubject = '';  // 교과 안에서 과목
+    let query = '';
+    window.currentInfoUrl = '';
     window.currentSiteName = '';
-    
-    const ADMIN_PIN = 'wndms0817';
+
+    // ✅ 관리자 구글 계정 이메일을 여기에 적으세요 (파이어베이스 규칙에도 같은 이메일을 넣어야 합니다)
+    const ADMIN_EMAIL = 'm00nssaem11@gmail.com';
     let isAdmin = false;
 
-    const subjectColors = {
-      '국어': 'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)',
-      '수학': 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
-      '영어': 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)',
-      '사회': 'linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)',
-      '과학': 'linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%)',
-      '체육': 'linear-gradient(135deg, #fef08a 0%, #fde047 100%)',
-      '음악': 'linear-gradient(135deg, #fae8ff 0%, #f5d0fe 100%)',
-      '미술': 'linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)',
-      '도덕': 'linear-gradient(135deg, #ecfeff 0%, #cffafe 100%)',
-      '창체': 'linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)',
-      '실과': 'linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%)',
-      '학급방': 'linear-gradient(135deg, #fef4c3 0%, #fde047 100%)'
-    };
+    // ================= 분류 설정 =================
+    // 새 분류를 만들고 싶으면 여기에 한 줄 추가하면 됩니다.
+    const CATS = [
+      { key: '교과',     label: '교과 학습', icon: '📚', bg: ['#e0f2fe', '#bae6fd'], accent: '#0369a1' },
+      { key: '추리',     label: '추리·머더', icon: '🔍', bg: ['#ede9fe', '#c4b5fd'], accent: '#6d28d9' },
+      { key: '보드게임', label: '보드게임',  icon: '🎲', bg: ['#fef3c7', '#fcd34d'], accent: '#b45309' },
+      { key: '액션',     label: '체육·액션', icon: '🏃', bg: ['#dcfce7', '#86efac'], accent: '#15803d' },
+      { key: '놀이',     label: '창체·놀이', icon: '🎉', bg: ['#fce7f3', '#f9a8d4'], accent: '#be185d' },
+      { key: '학급',     label: '학급 운영', icon: '🏫', bg: ['#f1f5f9', '#cbd5e1'], accent: '#334155' },
+    ];
+    const catOf = key => CATS.find(c => c.key === key) || CATS[0];
 
-    function getCardColor(subject) {
-      return subjectColors[subject] || 'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 100%)';
+    const SUBJECT_ORDER = ['국어','수학','영어','사회','과학','체육','음악','미술','도덕','창체','실과','학급방'];
+    const SUBJECT_ICONS = { '국어':'📖','수학':'🔢','영어':'🔤','사회':'🌏','과학':'🔬','체육':'⚽','음악':'🎵','미술':'🎨','도덕':'💛','실과':'🛠️','창체':'🎉','학급방':'🏫' };
+
+    const TAG_OPTIONS = ['온라인', '로컬', '전자칠판', '1인', '2인', '다인원', '모둠'];
+    const EMOJI_PICKS = ['🎲','🃏','🔍','🕵️','📚','🧩','⚔️','🚀','🐙','🦎','⚽','🏐','🎵','🎨','🌏','🔬','🏫','⭐'];
+
+    // ================= 자동 분류 =================
+    // 이름에 이 단어가 들어가면 해당 분류로 추측합니다. (띄어쓰기·대소문자 무시)
+    const norm = s => (s || '').toLowerCase().replace(/[\s'’\-_!.·]/g, '');
+    const BOARD_KEYWORDS = ['카멜레온','저스트원','쏘클로버','캔트스탑','cantstop','마헤','mahe','젝스님트','6nimmt',
+      '도미니언','스페이스크루','더크루','갱스터','포세일','forsale','바퀴벌레','챠오챠오','차오차오','플립7','flip7',
+      '크라클','오라클','노터치','크라켄','스트라이크','가짜예술가','티켓투라이드','여름방학','클루'];
+    const ACTION_KEYWORDS = ['배구','축구','사커','봄버맨','volley','soccer','bomber'];
+    const PLAY_KEYWORDS = ['히트스터','hitster','포켓믹스','pokemix','동물원'];
+
+    function guessCategory(site) {
+      const n = norm(site.site_name);
+      const s = (site.subject || '').trim();
+      if (/머더|murder/.test(n)) return '추리';
+      if (n === '핏' || n === 'pit' || BOARD_KEYWORDS.some(k => n.includes(k))) return '보드게임';
+      if (ACTION_KEYWORDS.some(k => n.includes(k))) return '액션';
+      if (PLAY_KEYWORDS.some(k => n.includes(k))) return '놀이';
+      if (s === '학급방') return '학급';
+      if (s === '창체') return '놀이';
+      if (SUBJECT_ORDER.includes(s)) return '교과';
+      return '놀이';
     }
 
-    // 메인 QR 모달 열기
+    // 이름 키워드 → 아이콘 (위에서부터 먼저 맞는 것)
+    const ICON_RULES = [
+      [['캔트스탑','cantstop'],'⛰️'], [['카멜레온'],'🦎'], [['저스트원'],'💡'], [['클로버'],'🍀'],
+      [['마헤','mahe'],'🐢'], [['젝스님트','6nimmt'],'🐮'], [['도미니언'],'👑'], [['스페이스크루','더크루'],'🚀'],
+      [['갱스터'],'🕶️'], [['포세일','forsale'],'🏠'], [['바퀴벌레'],'🪳'], [['크라켄'],'🐙'], [['크라클','오라클'],'🔮'],
+      [['플립7','flip7'],'🃏'], [['티켓투라이드'],'🚂'], [['가짜예술가'],'🖌️'], [['챠오챠오','차오차오'],'🎭'],
+      [['스트라이크'],'🎳'], [['배구','volley'],'🏐'], [['축구','사커','soccer'],'⚽'], [['봄버맨','bomber'],'💣'],
+      [['히트스터','hitster'],'🎶'], [['포켓믹스','pokemix'],'⚡'], [['동물원'],'🦁'], [['여름방학'],'🌻'],
+      [['클루'],'🗝️'], [['던전'],'⚔️'], [['거울'],'🪞'], [['시간표'],'🕰️'], [['독도'],'🏝️'], [['밀정'],'🕵️'],
+      [['수사대'],'🔎'], [['타임라인'],'📜'], [['탑'],'🗼'], [['핏'],'🌾'],
+    ];
+
+    function guessIcon(site, cat) {
+      const n = norm(site.site_name);
+      for (const [keys, icon] of ICON_RULES) if (keys.some(k => n.includes(k))) return icon;
+      if (cat === '교과' && SUBJECT_ICONS[site.subject]) return SUBJECT_ICONS[site.subject];
+      return catOf(cat).icon;
+    }
+
+    // 저장된 값이 있으면 그걸, 없으면 자동 추측값을 씀
+    function enrich(site) {
+      const cat = CATS.some(c => c.key === site.category) ? site.category : guessCategory(site);
+      const icon = (site.icon || '').trim() || guessIcon(site, cat);
+      const created = site.created_at && site.created_at.toMillis ? site.created_at.toMillis() : 0;
+      const isNew = created && (Date.now() - created) < 14 * 24 * 60 * 60 * 1000;
+      return { ...site, _cat: cat, _icon: icon, _new: isNew, _tags: Array.isArray(site.tags) ? site.tags : [] };
+    }
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const grad = cat => `linear-gradient(135deg, ${catOf(cat).bg[0]} 0%, ${catOf(cat).bg[1]} 100%)`;
+
+    // ================= 메인 QR =================
     window.openMainQRModal = function() {
       const mainQrImg = document.getElementById('main-qrcode');
       if (mainQrImg) mainQrImg.classList.add('hidden');
-
       const modal = document.getElementById('main-qr-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       if (typeof lucide !== 'undefined') lucide.createIcons();
-
       try {
         if (typeof QRious === 'undefined') return;
-        
         const currentUrl = window.location.href.split('#')[0].split('?')[0];
-        const qr = new QRious({
-          value: currentUrl,
-          size: 220,
-          foreground: '#115e59',
-          background: '#ffffff'
-        });
-        
-        if (mainQrImg) {
-          mainQrImg.src = qr.toDataURL();
-          mainQrImg.classList.remove('hidden');
-        }
-      } catch (error) {
-        console.error("메인 QR코드 생성 실패:", error);
-      }
+        const qr = new QRious({ value: currentUrl, size: 220, foreground: '#115e59', background: '#ffffff' });
+        if (mainQrImg) { mainQrImg.src = qr.toDataURL(); mainQrImg.classList.remove('hidden'); }
+      } catch (error) { console.error("메인 QR코드 생성 실패:", error); }
     };
-
     window.closeMainQRModal = function() {
       const modal = document.getElementById('main-qr-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     };
-
-    // 메인 QR 다운로드
     window.executeMainQRDownload = function() {
       const img = document.getElementById('main-qrcode');
-      if (!img || !img.src || !img.src.startsWith('data:image')) {
-        alert("아직 생성된 QR 코드가 없습니다.");
-        return;
-      }
-      
+      if (!img || !img.src || !img.src.startsWith('data:image')) { alert("아직 생성된 QR 코드가 없습니다."); return; }
       const link = document.createElement('a');
-      link.href = img.src;
-      link.download = "우리반_웹앱모음_QR.png";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      link.href = img.src; link.download = "우리반_웹앱모음_QR.png";
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
     };
 
-    // ✅ 상세 모달 열기 (추가 링크 완벽 연동)
+    // ================= 상세 모달 =================
     window.openInfoModal = function(site) {
-      document.getElementById('info-subject').textContent = site.subject || '';
+      const c = catOf(site._cat);
+      const badge = document.getElementById('info-subject');
+      badge.textContent = `${c.icon} ${c.label}` + (site.subject && site._cat !== '학급' ? ` · ${site.subject}` : '');
+      badge.style.background = c.bg[0]; badge.style.color = c.accent;
+
+      const iconEl = document.getElementById('info-icon');
+      iconEl.textContent = site._icon; iconEl.style.background = grad(site._cat);
+
       document.getElementById('info-title').textContent = site.site_name || '';
-      
+
+      const descEl = document.getElementById('info-desc');
+      if (site.desc) { descEl.textContent = site.desc; descEl.classList.remove('hidden'); }
+      else descEl.classList.add('hidden');
+
+      const tagsEl = document.getElementById('info-tags');
+      if (site._tags.length) {
+        tagsEl.innerHTML = site._tags.map(t => `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">${esc(t)}</span>`).join('');
+        tagsEl.classList.remove('hidden');
+      } else tagsEl.classList.add('hidden');
+
       const linkEl = document.getElementById('info-link');
       linkEl.textContent = site.url || '주소 없음';
       linkEl.href = site.url || '#';
       document.getElementById('info-visit-btn').href = site.url || '#';
-      
-      // 기존 poster_url과 신규 extra_url 둘 다 대응하도록 처리
+
       const extraLink = (site.extra_url || site.poster_url || '').trim();
       const extraContainer = document.getElementById('info-extra-container');
-      const extraBtn = document.getElementById('info-extra-btn');
+      if (extraLink !== '') { extraContainer.classList.remove('hidden'); document.getElementById('info-extra-btn').href = extraLink; }
+      else extraContainer.classList.add('hidden');
 
-      if (extraLink !== '') {
-        extraContainer.classList.remove('hidden');
-        extraBtn.href = extraLink;
-      } else {
-        extraContainer.classList.add('hidden');
-      }
-      
       window.currentInfoUrl = site.url || '';
-      window.currentSiteName = site.site_name || ''; 
-      
+      window.currentSiteName = site.site_name || '';
+
       const qrImg = document.getElementById('info-qrcode');
       if (qrImg) qrImg.classList.add('hidden');
-      
       const modal = document.getElementById('info-modal');
-      modal.classList.remove('hidden'); 
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       if (typeof lucide !== 'undefined') lucide.createIcons();
-
       try {
         if (typeof QRious === 'undefined' || !site.url) return;
-        
-        const qr = new QRious({
-          value: site.url,
-          size: 180,
-          foreground: '#0f766e',
-          background: '#ffffff'
-        });
-        
-        if (qrImg) {
-          qrImg.src = qr.toDataURL();
-          qrImg.classList.remove('hidden');
-        }
-      } catch (error) {
-        console.error("웹앱 QR코드 생성 실패:", error);
-      }
+        const qr = new QRious({ value: site.url, size: 180, foreground: '#0f766e', background: '#ffffff' });
+        if (qrImg) { qrImg.src = qr.toDataURL(); qrImg.classList.remove('hidden'); }
+      } catch (error) { console.error("웹앱 QR코드 생성 실패:", error); }
     };
-
     window.closeInfoModal = function() {
       const modal = document.getElementById('info-modal');
-      modal.classList.add('hidden'); 
-      modal.classList.remove('flex'); 
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     };
-
-    // 개별 사이트 QR 다운로드
     window.downloadInfoQR = function() {
       const img = document.getElementById('info-qrcode');
-      if (!img || !img.src || !img.src.startsWith('data:image')) {
-        alert("아직 생성된 QR 코드가 없습니다.");
-        return;
-      }
-
+      if (!img || !img.src || !img.src.startsWith('data:image')) { alert("아직 생성된 QR 코드가 없습니다."); return; }
       const link = document.createElement('a');
-      link.href = img.src;
-      link.download = `${window.currentSiteName || 'site'}_QR.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      link.href = img.src; link.download = `${window.currentSiteName || 'site'}_QR.png`;
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
     };
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
-        window.closeModal();
-        window.closeInfoModal();
-        window.closeMainQRModal();
-        window.closePinModal();
-        window.cancelDelete();
-        currentFilter = ''; 
-        const filterEl = document.getElementById('subject-filter');
-        if(filterEl) filterEl.value = '';
+        window.closeModal(); window.closeInfoModal(); window.closeMainQRModal(); window.cancelDelete();
+        currentCat = ''; currentSubject = ''; query = '';
+        document.getElementById('search-input').value = '';
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        renderCards();
+        renderAll();
       }
     });
 
-    window.openPinModal = function() {
-      if (isAdmin) {
-        if (confirm("관리자 모드를 종료하시겠습니까?")) {
-          isAdmin = false;
-          document.getElementById('add-btn-container').classList.add('hidden');
-          renderCards(); 
-          alert("관리자 모드가 종료되었습니다.");
-        }
+    // ================= 관리자 (구글 로그인) =================
+    // 화면에 버튼을 보여줄지만 여기서 정하고, 실제 저장/삭제 권한은 파이어베이스 규칙이 막습니다.
+    function setAdminUI() {
+      document.getElementById('add-btn-container').classList.toggle('hidden', !isAdmin);
+      const btn = document.getElementById('admin-btn');
+      btn.textContent = isAdmin ? '🔓' : '🔒';
+      btn.title = isAdmin ? '관리자 로그아웃' : '관리자 로그인';
+      const status = document.getElementById('admin-status');
+      if (isAdmin) { status.textContent = '관리자 모드'; status.classList.remove('hidden'); }
+      else status.classList.add('hidden');
+      renderCards();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = !!user && user.email === ADMIN_EMAIL;
+      if (user && !isAdmin) {
+        alert(`관리자 계정이 아닙니다. (${user.email})`);
+        signOut(auth);
+      }
+      setAdminUI();
+    });
+
+    window.toggleAdmin = async function() {
+      if (auth.currentUser) {
+        if (confirm("관리자 모드를 종료하시겠습니까?")) await signOut(auth);
         return;
       }
-      document.getElementById('pin-input').value = '';
-      document.getElementById('pin-modal').classList.remove('hidden');
-      document.getElementById('pin-modal').classList.add('flex');
-      setTimeout(() => document.getElementById('pin-input').focus(), 100);
-    };
-
-    window.closePinModal = function() {
-      document.getElementById('pin-modal').classList.add('hidden');
-      document.getElementById('pin-modal').classList.remove('flex');
-    };
-
-    window.submitPin = function() {
-      const input = document.getElementById('pin-input').value;
-      if (input === ADMIN_PIN) {
-        isAdmin = true;
-        document.getElementById('add-btn-container').classList.remove('hidden');
-        renderCards(); 
-        window.closePinModal();
-      } else {
-        alert("핀번호가 일치하지 않습니다.");
-        document.getElementById('pin-input').value = '';
-        document.getElementById('pin-input').focus();
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (error) {
+        // 팝업이 막힌 기기(일부 모바일/인앱 브라우저)는 페이지 이동 방식으로 로그인
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(auth, provider);
+        } else if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+          console.error("로그인 실패:", error);
+          alert("로그인에 실패했습니다: " + error.code);
+        }
       }
     };
 
-    function updateSubjectFilter() {
-      const filterEl = document.getElementById('subject-filter');
-      const uniqueSubjects = [...new Set(sites.map(s => s.subject))].filter(Boolean);
-      
-      const currentSelection = filterEl.value;
-      filterEl.innerHTML = '<option value="">전체 보기</option>';
-      
-      uniqueSubjects.forEach(sub => {
-        const option = document.createElement('option');
-        option.value = sub;
-        option.textContent = sub;
-        filterEl.appendChild(option);
+    // ================= 탭 / 칩 =================
+    function tabBtn(label, active, accent, onClick) {
+      const b = document.createElement('button');
+      b.className = 'tab-btn px-4 py-2 rounded-full text-sm sm:text-base font-bold shadow-sm ' +
+        (active ? 'bg-white' : 'bg-white/25 text-white hover:bg-white/40');
+      if (active) b.style.color = accent;
+      b.innerHTML = label;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function renderTabs() {
+      const all = sites.map(enrich);
+      const tabs = document.getElementById('cat-tabs');
+      tabs.innerHTML = '';
+      tabs.appendChild(tabBtn(`전체 <span class="opacity-70 text-xs">${all.length}</span>`, currentCat === '', '#0f766e',
+        () => { currentCat = ''; currentSubject = ''; renderAll(); }));
+      CATS.forEach(c => {
+        const cnt = all.filter(s => s._cat === c.key).length;
+        if (!cnt) return;
+        tabs.appendChild(tabBtn(`${c.icon} ${c.label} <span class="opacity-70 text-xs">${cnt}</span>`, currentCat === c.key, c.accent,
+          () => { currentCat = c.key; currentSubject = ''; renderAll(); }));
       });
-      
-      if (uniqueSubjects.includes(currentSelection)) {
-        filterEl.value = currentSelection;
+
+      const chips = document.getElementById('subject-chips');
+      chips.innerHTML = '';
+      if (currentCat === '교과') {
+        const subs = orderSubjects([...new Set(all.filter(s => s._cat === '교과').map(s => s.subject).filter(Boolean))]);
+        const accent = catOf('교과').accent;
+        const chip = (label, key) => {
+          const active = currentSubject === key;
+          const b = document.createElement('button');
+          b.className = 'tab-btn px-3 py-1 rounded-full text-sm font-semibold border ' +
+            (active ? 'bg-white border-white' : 'bg-transparent border-white/60 text-white hover:bg-white/20');
+          if (active) b.style.color = accent;
+          b.textContent = label;
+          b.addEventListener('click', () => { currentSubject = key; renderAll(); });
+          chips.appendChild(b);
+        };
+        chip('모든 과목', '');
+        subs.forEach(s => chip(`${SUBJECT_ICONS[s] || ''} ${s}`, s));
+        chips.classList.remove('hidden');
       } else {
-        currentFilter = '';
+        chips.classList.add('hidden');
       }
     }
 
-    onSnapshot(sitesCollection, (snapshot) => {
-      sites = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      document.getElementById('loading').classList.add('hidden');
-      updateSubjectFilter(); 
+    function orderSubjects(list) {
+      return [...SUBJECT_ORDER.filter(s => list.includes(s)), ...list.filter(s => !SUBJECT_ORDER.includes(s))];
+    }
+
+    // ================= 타일 =================
+    function makeTile(site) {
+      const tile = document.createElement('div');
+      tile.className = 'tile relative bg-white/95 rounded-2xl p-2.5 sm:p-3 cursor-pointer shadow-sm flex flex-col items-center text-center';
+      tile.innerHTML = `
+        ${site._new ? '<span class="new-badge">NEW</span>' : ''}
+        <div class="action-btns absolute -top-2 -right-2 gap-1 z-10 ${isAdmin ? 'flex' : 'hidden'}">
+          <button class="edit-btn w-7 h-7 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow">✎</button>
+          <button class="delete-btn w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow">×</button>
+        </div>
+        <div class="icon-box w-full" style="background:${grad(site._cat)}">${esc(site._icon)}</div>
+        <div class="tile-name mt-2 text-sm sm:text-[15px] font-bold text-teal-900">${esc(site.site_name)}</div>
+      `;
+      tile.addEventListener('click', () => window.openInfoModal(site));
+      tile.querySelector('.edit-btn').addEventListener('click', e => { e.stopPropagation(); openEdit(site); });
+      tile.querySelector('.delete-btn').addEventListener('click', e => {
+        e.stopPropagation();
+        deleteTarget = site;
+        document.getElementById('delete-confirm').classList.remove('hidden');
+        document.getElementById('delete-confirm').classList.add('flex');
+      });
+      return tile;
+    }
+
+    function makeSection(title, accent, list) {
+      const section = document.createElement('section');
+      section.className = 'mb-8';
+      section.innerHTML = `
+        <div class="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-white/90 shadow-sm">
+          <h2 class="text-base sm:text-lg font-bold" style="color:${accent}">${title}</h2>
+          <span class="text-xs font-bold text-gray-400">${list.length}</span>
+        </div>`;
+      const g = document.createElement('div');
+      g.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4';
+      list.forEach(s => g.appendChild(makeTile(s)));
+      section.appendChild(g);
+      return section;
+    }
+
+    const byNew = (a, b) => {
+      const ta = a.created_at && a.created_at.toMillis ? a.created_at.toMillis() : 0;
+      const tb = b.created_at && b.created_at.toMillis ? b.created_at.toMillis() : 0;
+      return tb - ta;
+    };
+
+    function renderCards() {
+      const grid = document.getElementById('card-grid');
+      grid.innerHTML = '';
+      let list = sites.map(enrich);
+
+      // 검색: 분류와 상관없이 전체에서 찾음
+      if (query) {
+        const q = norm(query);
+        list = list.filter(s => norm([s.site_name, s.desc, s.subject, catOf(s._cat).label, ...s._tags].join(' ')).includes(q));
+        if (!list.length) { grid.innerHTML = '<div class="text-center py-12 text-white text-lg font-semibold">찾는 웹앱이 없어요.</div>'; return; }
+        grid.appendChild(makeSection(`🔎 검색 결과`, '#0f766e', list));
+        return;
+      }
+
+      if (!list.length) { grid.innerHTML = '<div class="text-center py-12 text-white text-lg">등록된 사이트가 없습니다.</div>'; return; }
+
+      if (currentCat === '') {
+        // 전체: 새로 추가된 것 + 분류별 섹션
+        const fresh = list.filter(s => s._new).sort(byNew);
+        if (fresh.length) grid.appendChild(makeSection('✨ 새로 추가', '#dc2626', fresh));
+        CATS.forEach(c => {
+          const sub = list.filter(s => s._cat === c.key);
+          if (sub.length) grid.appendChild(makeSection(`${c.icon} ${c.label}`, c.accent, sub));
+        });
+      } else if (currentCat === '교과') {
+        const accent = catOf('교과').accent;
+        let sub = list.filter(s => s._cat === '교과');
+        if (currentSubject) sub = sub.filter(s => s.subject === currentSubject);
+        orderSubjects([...new Set(sub.map(s => s.subject).filter(Boolean))]).forEach(subj => {
+          grid.appendChild(makeSection(`${SUBJECT_ICONS[subj] || '📚'} ${subj}`, accent, sub.filter(s => s.subject === subj)));
+        });
+      } else {
+        const c = catOf(currentCat);
+        grid.appendChild(makeSection(`${c.icon} ${c.label}`, c.accent, list.filter(s => s._cat === c.key)));
+      }
+    }
+
+    function renderAll() { renderTabs(); renderCards(); }
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      query = e.target.value.trim();
       renderCards();
+    });
+
+    onSnapshot(sitesCollection, (snapshot) => {
+      sites = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('loading').classList.add('hidden');
+      renderAll();
     }, (error) => {
       console.error("데이터 로드 실패:", error);
       document.getElementById('loading').textContent = '데이터를 불러올 수 없습니다. 파이어베이스 규칙 설정을 확인해주세요.';
     });
 
-    // 선택한 과목만 걸러서 보여주는 필터 방식
-    document.getElementById('subject-filter').addEventListener('change', (e) => {
-      currentFilter = e.target.value;
-      renderCards();
-    });
-
-    function renderCards() {
-      const grid = document.getElementById('card-grid');
-      grid.innerHTML = '';
-
-      const baseSites = currentFilter ? sites.filter(s => s.subject === currentFilter) : sites;
-
-      if (baseSites.length === 0) {
-        grid.innerHTML = '<div class="text-center py-12 text-white text-lg">등록된 사이트가 없습니다.</div>';
-        return;
+    window.copyInfoUrl = async function() {
+      if (!window.currentInfoUrl) return;
+      try { await navigator.clipboard.writeText(window.currentInfoUrl); }
+      catch (err) {
+        const t = document.createElement("input");
+        t.value = window.currentInfoUrl; document.body.appendChild(t); t.select();
+        document.execCommand("copy"); document.body.removeChild(t);
       }
+      alert("주소가 복사되었습니다!");
+    };
 
-      // 정해진 과목 순서를 우선하고, 목록에 없는 사용자 정의 과목은 뒤에 등장 순서대로 붙입니다.
-      const predefinedOrder = ['국어','수학','영어','사회','과학','체육','음악','미술','도덕','창체','실과','학급방'];
-      const uniqueSubjects = [...new Set(baseSites.map(s => s.subject))].filter(Boolean);
-      const orderedSubjects = [
-        ...predefinedOrder.filter(s => uniqueSubjects.includes(s)),
-        ...uniqueSubjects.filter(s => !predefinedOrder.includes(s))
-      ];
+    // ================= 추가/수정 폼 =================
+    const catSelect = document.getElementById('category-input');
+    catSelect.innerHTML = '<option value="">자동으로</option>' + CATS.map(c => `<option value="${c.key}">${c.icon} ${c.label}</option>`).join('');
 
-      orderedSubjects.forEach(subject => {
-        const subjectSites = baseSites.filter(s => s.subject === subject);
-        if (subjectSites.length === 0) return;
+    document.getElementById('tag-checks').innerHTML = TAG_OPTIONS.map(t => `
+      <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-teal-200 text-sm text-teal-800 cursor-pointer has-[:checked]:bg-teal-600 has-[:checked]:text-white has-[:checked]:border-teal-600 transition">
+        <input type="checkbox" value="${t}" class="hidden tag-check"> ${t}
+      </label>`).join('');
 
-        const section = document.createElement('div');
-        section.id = `subject-section-${subject}`;
-        section.className = 'mb-9';
+    const iconInput = document.getElementById('icon-input');
+    document.getElementById('emoji-picks').innerHTML = EMOJI_PICKS.map(e => `<button type="button" class="emoji-pick">${e}</button>`).join('');
+    document.querySelectorAll('.emoji-pick').forEach(b => b.addEventListener('click', () => { iconInput.value = b.textContent; updateHint(); }));
 
-        const header = document.createElement('div');
-        header.className = 'flex items-center gap-2 mb-3 px-1';
-        header.innerHTML = `
-          <span class="inline-block w-2.5 h-6 rounded-full flex-shrink-0" style="background:${getCardColor(subject)}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);"></span>
-          <h2 class="text-lg sm:text-xl font-bold text-white drop-shadow">${subject}</h2>
-          <span class="text-sm text-white/80 font-semibold">${subjectSites.length}개</span>
-        `;
+    // 입력하는 동안 "자동으로" 선택 시 어떤 분류·아이콘이 될지 미리 보여줌
+    function updateHint() {
+      const hint = document.getElementById('auto-hint');
+      const name = document.getElementById('name-input').value.trim();
+      if (!name) { hint.classList.add('hidden'); return; }
+      const probe = { site_name: name, subject: document.getElementById('subject-input').value.trim() };
+      const cat = catSelect.value || guessCategory(probe);
+      const icon = iconInput.value.trim() || guessIcon(probe, cat);
+      hint.textContent = `이렇게 보여요 → ${icon} ${catOf(cat).label}${catSelect.value ? '' : ' (자동 분류)'}`;
+      hint.classList.remove('hidden');
+    }
+    ['name-input', 'subject-input', 'icon-input'].forEach(id => document.getElementById(id).addEventListener('input', updateHint));
+    catSelect.addEventListener('change', updateHint);
 
-        const subGrid = document.createElement('div');
-        subGrid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5';
-
-        subjectSites.forEach(site => {
-          const card = document.createElement('div');
-          card.dataset.id = site.id;
-          card.className = 'glass-card card-hover rounded-2xl p-3 sm:p-5 relative transition-all duration-300 cursor-pointer';
-          card.style.background = getCardColor(site.subject);
-
-          card.innerHTML = `
-            <div class="action-btns absolute top-1.5 right-1.5 sm:top-2 sm:right-2 gap-1.5 sm:gap-2 opacity-0 transition-opacity duration-200 ${isAdmin ? 'flex' : 'hidden'}">
-              <button class="edit-btn w-6 h-6 sm:w-7 sm:h-7 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center text-xs sm:text-sm font-bold shadow">✎</button>
-              <button class="delete-btn w-6 h-6 sm:w-7 sm:h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-xs sm:text-sm font-bold shadow">×</button>
-            </div>
-            <div class="site-subject text-xs sm:text-sm font-bold text-teal-700 mb-1 sm:mb-2 uppercase">${site.subject}</div>
-            <h3 class="site-name text-base sm:text-lg font-bold text-teal-900 mb-1 sm:mb-3">${site.site_name}</h3>
-          `;
-
-          card.addEventListener('click', () => { window.openInfoModal(site); });
-
-          card.querySelector('.edit-btn').addEventListener('click', (event) => {
-            event.stopPropagation();
-            editTarget = site;
-            document.getElementById('subject-input').value = site.subject;
-            document.getElementById('name-input').value = site.site_name;
-            document.getElementById('url-input').value = site.url;
-            document.getElementById('extra-input').value = site.extra_url || site.poster_url || '';
-            document.getElementById('add-form').dataset.mode = 'edit';
-            document.querySelector('#modal h2').textContent = '사이트 수정';
-            document.getElementById('submit-btn').textContent = '수정하기';
-            window.openModal();
-          });
-
-          card.querySelector('.delete-btn').addEventListener('click', (event) => {
-            event.stopPropagation();
-            deleteTarget = site;
-            document.getElementById('delete-confirm').classList.remove('hidden');
-            document.getElementById('delete-confirm').classList.add('flex');
-          });
-
-          subGrid.appendChild(card);
-        });
-
-        section.appendChild(header);
-        section.appendChild(subGrid);
-        grid.appendChild(section);
-      });
-
-      if (typeof lucide !== 'undefined') lucide.createIcons();
+    function openEdit(site) {
+      editTarget = site;
+      document.getElementById('name-input').value = site.site_name || '';
+      document.getElementById('url-input').value = site.url || '';
+      catSelect.value = CATS.some(c => c.key === site.category) ? site.category : '';
+      document.getElementById('subject-input').value = site.subject || '';
+      iconInput.value = site.icon || '';
+      document.getElementById('desc-input').value = site.desc || '';
+      document.getElementById('extra-input').value = site.extra_url || site.poster_url || '';
+      const tags = Array.isArray(site.tags) ? site.tags : [];
+      document.querySelectorAll('.tag-check').forEach(cb => cb.checked = tags.includes(cb.value));
+      document.getElementById('add-form').dataset.mode = 'edit';
+      document.querySelector('#modal h2').textContent = '사이트 수정';
+      document.getElementById('submit-btn').textContent = '수정하기';
+      window.openModal();
+      updateHint();
     }
 
-
-    window.copyInfoUrl = async function() {
-      if (window.currentInfoUrl) {
-        try {
-          await navigator.clipboard.writeText(window.currentInfoUrl);
-          alert("주소가 복사되었습니다!");
-        } catch (err) {
-          const tempInput = document.createElement("input");
-          tempInput.value = window.currentInfoUrl;
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          document.execCommand("copy");
-          document.body.removeChild(tempInput);
-          alert("주소가 복사되었습니다!");
-        }
-      }
+    window.openModal = function() {
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('modal').classList.add('flex');
     };
 
-    window.openModal = function() { 
-      document.getElementById('modal').classList.remove('hidden'); 
-      document.getElementById('modal').classList.add('flex'); 
-    };
-    
-    window.closeModal = function() { 
-      document.getElementById('modal').classList.add('hidden'); 
-      document.getElementById('modal').classList.remove('flex'); 
-      document.getElementById('add-form').reset(); 
-      document.getElementById('form-error').classList.add('hidden'); 
-      document.getElementById('add-form').dataset.mode = 'add'; 
-      document.querySelector('#modal h2').textContent = '새로운 사이트 추가'; 
-      document.getElementById('submit-btn').textContent = '추가하기'; 
-      editTarget = null; 
+    window.closeModal = function() {
+      document.getElementById('modal').classList.add('hidden');
+      document.getElementById('modal').classList.remove('flex');
+      document.getElementById('add-form').reset();
+      document.getElementById('form-error').classList.add('hidden');
+      document.getElementById('auto-hint').classList.add('hidden');
+      document.getElementById('add-form').dataset.mode = 'add';
+      document.querySelector('#modal h2').textContent = '새로운 사이트 추가';
+      document.getElementById('submit-btn').textContent = '추가하기';
+      editTarget = null;
     };
 
-    // ✅ 추가 링크 데이터 저장 처리
+    function showFormError(msg) {
+      const el = document.getElementById('form-error');
+      el.textContent = msg; el.classList.remove('hidden');
+    }
+
     document.getElementById('add-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const subject = document.getElementById('subject-input').value.trim();
       const site_name = document.getElementById('name-input').value.trim();
       let url = document.getElementById('url-input').value.trim();
+      const subject = document.getElementById('subject-input').value.trim();
       let extra_url = document.getElementById('extra-input').value.trim();
+      const icon = iconInput.value.trim();
+      const desc = document.getElementById('desc-input').value.trim();
+      const tags = [...document.querySelectorAll('.tag-check:checked')].map(cb => cb.value);
       const mode = document.getElementById('add-form').dataset.mode || 'add';
-      
-      if (!subject || !site_name || !url) { 
-        document.getElementById('form-error').textContent = '필수 항목(과목, 사이트명, URL)을 입력해주세요.'; 
-        document.getElementById('form-error').classList.remove('hidden'); 
-        return; 
-      }
+
+      if (!site_name || !url) { showFormError('사이트명과 URL은 꼭 입력해주세요.'); return; }
+
+      // "자동으로"면 추측한 분류를 저장해 고정
+      const category = catSelect.value || guessCategory({ site_name, subject });
+      if (category === '교과' && !subject) { showFormError('교과 학습은 과목을 입력해주세요.'); return; }
 
       if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
       if (extra_url && !/^https?:\/\//i.test(extra_url)) extra_url = 'https://' + extra_url;
 
       const btn = document.getElementById('submit-btn');
       btn.disabled = true; btn.textContent = '저장 중...';
-      
-      // 구버전 DB와의 호환성을 위해 extra_url 및 poster_url 두 필드에 모두 저장합니다.
+
       const siteData = {
-        subject,
-        site_name,
-        url,
-        extra_url,
-        poster_url: extra_url
+        site_name, url, category, subject, icon, desc, tags,
+        extra_url, poster_url: extra_url   // 구버전 호환
       };
 
       try {
         if (mode === 'edit') {
-          const docRef = doc(db, "sites", editTarget.id);
-          await updateDoc(docRef, siteData);
+          await updateDoc(doc(db, "sites", editTarget.id), siteData);
         } else {
-          if (sites.length >= 999) { 
-            document.getElementById('form-error').textContent = '최대 999개까지 추가할 수 있습니다.'; 
-            document.getElementById('form-error').classList.remove('hidden'); 
-            btn.disabled = false; btn.textContent = '추가하기';
-            return; 
-          }
+          if (sites.length >= 999) { showFormError('최대 999개까지 추가할 수 있습니다.'); return; }
           await addDoc(sitesCollection, { ...siteData, created_at: serverTimestamp() });
         }
         window.closeModal();
       } catch (error) {
         console.error("데이터 저장 실패:", error);
-        document.getElementById('form-error').textContent = '저장에 실패했습니다. 파이어베이스 데이터베이스 Rules 설정을 확인해주세요!'; 
-        document.getElementById('form-error').classList.remove('hidden');
+        showFormError('저장에 실패했습니다. 파이어베이스 데이터베이스 Rules 설정을 확인해주세요!');
       } finally {
         btn.disabled = false; btn.textContent = mode === 'edit' ? '수정하기' : '추가하기';
       }
     });
 
-    window.cancelDelete = function() { 
-      deleteTarget = null; 
-      document.getElementById('delete-confirm').classList.add('hidden'); 
-      document.getElementById('delete-confirm').classList.remove('flex'); 
+    window.cancelDelete = function() {
+      deleteTarget = null;
+      document.getElementById('delete-confirm').classList.add('hidden');
+      document.getElementById('delete-confirm').classList.remove('flex');
     };
-    
     window.confirmDelete = async function() {
       if (!deleteTarget) return;
       const btn = document.getElementById('confirm-delete-btn');
       btn.disabled = true; btn.textContent = '삭제 중...';
-      try {
-        await deleteDoc(doc(db, "sites", deleteTarget.id));
-      } catch (error) {
-        alert("삭제에 실패했습니다. 데이터베이스 권한 설정을 확인해주세요.");
-      } finally {
-        btn.disabled = false; btn.textContent = '삭제';
-        window.cancelDelete();
-      }
+      try { await deleteDoc(doc(db, "sites", deleteTarget.id)); }
+      catch (error) { alert("삭제에 실패했습니다. 데이터베이스 권한 설정을 확인해주세요."); }
+      finally { btn.disabled = false; btn.textContent = '삭제'; window.cancelDelete(); }
     };
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
   </script>
  </body>
 </html>
