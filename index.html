@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" class="h-full">
+<html lang="ko">
  <head>
   <!-- 캐시 방지 코드 -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,189 +14,256 @@
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
   <style>
-    * { font-family: 'Fredoka', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
-    body { box-sizing: border-box; line-height: 1.6; letter-spacing: -0.01em; }
-    .glass-card {
-      backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255,255,255,0.5);
-      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    :root {
+      --bg: #f3f5f7;
+      --ink: #1f2933;
+      --ink-soft: #5b6672;
+      --line: #e3e7eb;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
     }
-    .modal-backdrop { background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+    * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
+    .brand-font { font-family: 'Fredoka', 'Pretendard', sans-serif; }
+    html, body { background: var(--bg); color: var(--ink); }
+    body { line-height: 1.55; letter-spacing: -0.01em; }
+    .modal-backdrop { background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); }
 
-    /* 탭 */
-    .tab-row { scrollbar-width: none; }
-    .tab-row::-webkit-scrollbar { display: none; }
-    .tab-btn { white-space: nowrap; transition: all .15s; }
+    /* 상단 */
+    .hero {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255,255,255,.18) 0 60px, transparent 61px),
+        radial-gradient(circle at 88% 80%, rgba(255,255,255,.12) 0 90px, transparent 91px),
+        linear-gradient(120deg, #0f766e, #14b8a6);
+    }
 
-    /* 아이콘 타일 */
-    .tile { transition: transform .18s, box-shadow .18s; }
-    .tile:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.14); }
-    .tile:active { transform: scale(0.97); }
-    .icon-box {
-      aspect-ratio: 1 / 1;
-      border-radius: 24%;
+    /* 보기 전환 / 필터 칩 */
+    .seg { background: #e6ebef; }
+    .seg-btn { transition: all .15s; color: var(--ink-soft); }
+    .seg-btn.on { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .chip-row { scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; border: 1.5px solid var(--line); background: #fff;
+      color: var(--ink-soft); transition: all .15s;
+    }
+    .chip:hover { border-color: #b8c2cc; }
+    .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .chip .cnt { opacity: .6; font-weight: 600; }
+
+    /* 섹션 제목 */
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sec-dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+    .sec-line { flex: 1; height: 1px; background: var(--line); }
+
+    /* 카드 */
+    .tile {
+      background: #fff; border-radius: 18px; overflow: hidden; cursor: pointer;
+      border: 1px solid var(--line);
+      transition: transform .18s, box-shadow .18s;
+      display: flex; flex-direction: column;
+    }
+    .tile:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(15,23,42,.12); }
+    .tile:active { transform: scale(.98); }
+    .cover {
+      position: relative; aspect-ratio: 16 / 11; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      font-size: clamp(2rem, 8vw, 2.9rem);
-      line-height: 1;
-      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.06);
     }
+    .cover-emoji {
+      position: relative; z-index: 1;
+      font-size: clamp(2.6rem, 9vw, 3.4rem); line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.15));
+      transition: transform .2s;
+    }
+    .tile:hover .cover-emoji { transform: scale(1.1) rotate(-4deg); }
+    .cover-ghost {
+      position: absolute; right: -10%; bottom: -22%;
+      font-size: 6.5rem; line-height: 1; opacity: .16; transform: rotate(-18deg);
+      pointer-events: none;
+    }
+    .cover-ghost2 {
+      position: absolute; left: -6%; top: -14%;
+      font-size: 3.2rem; line-height: 1; opacity: .12; transform: rotate(14deg);
+      pointer-events: none;
+    }
+    .cover-label {
+      position: absolute; left: 8px; bottom: 8px; z-index: 2;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,.82); backdrop-filter: blur(4px);
+    }
+    .tile-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .tile-name {
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-      overflow: hidden; line-height: 1.3; word-break: keep-all;
+      font-weight: 800; font-size: 15px; color: var(--ink); line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all;
     }
+    .tile-desc {
+      font-size: 12.5px; color: var(--ink-soft); line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all;
+    }
+    .tile-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: #f1f4f6; color: var(--ink-soft); }
+
     .new-badge {
-      position: absolute; top: -6px; left: -6px;
-      background: #ef4444; color: #fff; font-size: 10px; font-weight: 700;
-      padding: 1px 7px; border-radius: 999px; box-shadow: 0 2px 4px rgba(0,0,0,.15);
+      position: absolute; top: 8px; left: 8px; z-index: 3;
+      background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(239,68,68,.4);
     }
-    .emoji-pick { font-size: 1.4rem; line-height: 1; padding: 6px; border-radius: 10px; }
+    .admin-btns { position: absolute; top: 6px; right: 6px; z-index: 3; gap: 4px; }
+    .admin-btns button {
+      width: 28px; height: 28px; border-radius: 999px; color: #fff; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+
+    /* 상세 모달 상단 */
+    .info-cover { position: relative; overflow: hidden; border-radius: 16px; height: 130px; display: flex; align-items: center; justify-content: center; }
+    .info-cover .cover-emoji { font-size: 4rem; }
+
+    .emoji-pick { font-size: 1.35rem; line-height: 1; padding: 5px; border-radius: 10px; }
     .emoji-pick:hover { background: #ccfbf1; }
+    .emoji-pick.used { opacity: .35; }
   </style>
  </head>
- <body class="h-full overflow-auto" style="background: linear-gradient(135deg, #b2f5ea 0%, #38b2ac 100%);">
-  <div class="w-full min-h-full flex flex-col">
+ <body class="min-h-screen">
+  <div class="min-h-screen flex flex-col">
 
-   <header class="w-full py-6 px-4 text-center text-white flex flex-col items-center" style="background: linear-gradient(90deg, #319795, #2c7a7b);">
-    <h1 id="app-title" class="text-2xl md:text-3xl font-bold drop-shadow">m00n 웹앱 모음</h1>
-    <p id="welcome-msg" class="mt-2 text-lg font-medium mb-4 drop-shadow">오늘도 화이팅! 💪</p>
-
-    <button onclick="openMainQRModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white/20 hover:bg-white/30 rounded-full transition text-sm font-semibold shadow-sm backdrop-blur-sm border border-white/30">
-      <i data-lucide="qr-code" style="width:18px;height:18px;"></i> 메인 화면 QR코드 보기
-    </button>
+   <header class="hero text-white">
+    <div class="max-w-6xl mx-auto px-4 pt-8 pb-14 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <h1 class="brand-font text-3xl md:text-4xl font-bold tracking-tight">m00n 웹앱 모음</h1>
+        <p class="mt-1 text-white/90 font-medium">오늘도 화이팅! 💪 <span id="total-count" class="ml-1 text-white/75 text-sm"></span></p>
+      </div>
+      <button onclick="openMainQRModal()" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-full transition text-sm font-semibold border border-white/30">
+        <i data-lucide="qr-code" style="width:18px;height:18px;"></i> 메인 화면 QR코드
+      </button>
+    </div>
    </header>
 
-   <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+   <main class="flex-1 w-full max-w-6xl mx-auto px-4 -mt-8">
 
-    <!-- 보기 방식 + 드롭다운 + 검색 -->
-    <div class="flex flex-col items-center gap-3 mb-2">
-      <div class="inline-flex p-1 rounded-full bg-white/25 shadow-inner">
-        <button data-mode="cat" class="mode-btn px-5 py-1.5 rounded-full text-sm sm:text-base font-bold transition">🗂️ 용도별</button>
-        <button data-mode="subject" class="mode-btn px-5 py-1.5 rounded-full text-sm sm:text-base font-bold transition">📚 과목별</button>
-      </div>
-      <div class="w-full max-w-xl flex flex-col sm:flex-row gap-2">
-        <select id="filter-select" class="sm:w-52 px-4 py-2.5 rounded-full bg-white text-teal-800 font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"></select>
+    <!-- 검색 + 보기 방식 + 필터 -->
+    <div class="bg-white rounded-2xl shadow-sm border border-[var(--line)] p-3 sm:p-4 mb-6">
+      <div class="flex flex-col sm:flex-row gap-3">
         <div class="relative flex-1">
-          <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-teal-500" style="width:18px;height:18px;"></i>
-          <input id="search-input" type="text" placeholder="웹앱 이름이나 태그로 찾기"
-            class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white/95 text-teal-900 font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 placeholder:text-teal-400">
+          <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" style="width:18px;height:18px;"></i>
+          <input id="search-input" type="text" placeholder="웹앱 이름, 설명, 태그로 찾기"
+            class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[var(--bg)] font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 placeholder:text-gray-400">
+        </div>
+        <div class="seg inline-flex p-1 rounded-xl self-start sm:self-auto">
+          <button data-mode="cat" class="mode-btn seg-btn px-4 py-1.5 rounded-lg text-sm font-bold">용도별</button>
+          <button data-mode="subject" class="mode-btn seg-btn px-4 py-1.5 rounded-lg text-sm font-bold">과목별</button>
         </div>
       </div>
+      <div id="chip-row" class="chip-row mt-3 flex gap-2 overflow-x-auto"></div>
     </div>
 
-    <div id="card-grid" class="mt-4 mb-8"></div>
+    <div id="card-grid" class="mb-8"></div>
 
-    <div id="add-btn-container" class="text-center hidden">
-      <button onclick="openModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold text-lg shadow-lg hover:scale-105 transition-transform" style="background: linear-gradient(90deg, #319795, #2c7a7b);">
+    <div id="add-btn-container" class="text-center mb-8 hidden">
+      <button onclick="openModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform" style="background: linear-gradient(90deg, #0f766e, #14b8a6);">
         <i data-lucide="plus-circle" style="width:22px;height:22px;"></i> 새로운 사이트 추가하기
       </button>
     </div>
 
-    <div id="loading" class="text-center py-12 text-white text-lg">불러오는 중...</div>
+    <div id="loading" class="text-center py-16 text-gray-500 text-lg">불러오는 중...</div>
    </main>
 
-   <footer class="w-full py-5 text-center text-teal-800 font-medium text-lg flex flex-col justify-center items-center gap-2">
-    <p id="footer-text">행복한 학교생활을 응원합니다! 💚</p>
-    <button id="admin-btn" onclick="toggleAdmin()" class="text-2xl hover:scale-110 transition-transform cursor-pointer mt-2" title="관리자 로그인">🔒</button>
+   <footer class="w-full py-6 text-center text-gray-500 font-medium flex flex-col items-center gap-1">
+    <p>행복한 학교생활을 응원합니다! 💚</p>
+    <p class="brand-font text-sm text-gray-400">made by m00n</p>
+    <button id="admin-btn" onclick="toggleAdmin()" class="text-xl hover:scale-110 transition-transform cursor-pointer mt-1 opacity-60 hover:opacity-100" title="관리자 로그인">🔒</button>
     <p id="admin-status" class="text-xs text-teal-700 hidden"></p>
    </footer>
   </div>
 
-  <!-- 메인 QR코드 보기 모달 -->
+  <!-- 메인 QR코드 모달 -->
   <div id="main-qr-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-sm text-center relative" style="background: rgba(255,255,255,0.98);">
+   <div class="bg-white rounded-2xl p-6 w-full max-w-sm text-center relative shadow-xl">
     <button onclick="closeMainQRModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition">
       <i data-lucide="x" style="width:24px;height:24px;"></i>
     </button>
-    <h2 class="text-2xl font-bold text-teal-800 mb-1">우리 반 웹앱 모음</h2>
-    <p class="text-sm text-teal-600 mb-6 font-medium">학생들에게 화면을 비춰주세요!</p>
-
-    <div class="flex flex-col justify-center items-center mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-inner min-h-[220px]">
-      <img id="main-qrcode" class="rounded-lg shadow-sm hidden" alt="메인 QR코드">
+    <h2 class="text-2xl font-extrabold text-teal-800 mb-1">우리 반 웹앱 모음</h2>
+    <p class="text-sm text-gray-500 mb-5 font-medium">학생들에게 화면을 비춰주세요!</p>
+    <div class="flex justify-center items-center mb-5 bg-[var(--bg)] p-4 rounded-xl min-h-[240px]">
+      <img id="main-qrcode" class="rounded-lg hidden" alt="메인 QR코드">
     </div>
-
-    <button onclick="executeMainQRDownload()" class="inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition font-bold w-full shadow-md text-lg">
+    <button onclick="executeMainQRDownload()" class="inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-700 text-white rounded-xl hover:bg-teal-800 transition font-bold w-full text-lg">
       <i data-lucide="download" style="width:20px;height:20px;"></i> 이미지 다운로드
     </button>
    </div>
   </div>
 
-  <!-- 사이트 상세 정보 모달 -->
+  <!-- 사이트 상세 모달 -->
   <div id="info-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-md relative max-h-[90vh] overflow-y-auto" style="background: rgba(255,255,255,0.97);">
-    <button onclick="closeInfoModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition">
-      <i data-lucide="x" style="width:24px;height:24px;"></i>
-    </button>
-
-    <div class="flex items-center gap-4 mb-4 pr-8">
-      <div id="info-icon" class="icon-box w-16 flex-shrink-0" style="font-size:2.2rem;"></div>
-      <div class="min-w-0">
-        <div id="info-subject" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full mb-1"></div>
-        <h2 class="text-2xl font-bold text-teal-800 leading-tight" id="info-title"></h2>
-      </div>
+   <div class="bg-white rounded-2xl p-5 w-full max-w-md relative max-h-[90vh] overflow-y-auto shadow-xl">
+    <div id="info-cover" class="info-cover mb-4">
+      <span id="info-ghost" class="cover-ghost"></span>
+      <span id="info-emoji" class="cover-emoji"></span>
+      <button onclick="closeInfoModal()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-700">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
     </div>
 
-    <p id="info-desc" class="text-teal-900 mb-3 hidden"></p>
-    <div id="info-tags" class="flex flex-wrap gap-1.5 mb-4 hidden"></div>
+    <div id="info-subject" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full mb-1"></div>
+    <h2 class="text-2xl font-extrabold leading-tight" id="info-title"></h2>
+    <p id="info-desc" class="text-gray-600 mt-2 hidden"></p>
+    <div id="info-tags" class="flex flex-wrap gap-1.5 mt-3 hidden"></div>
 
-    <div class="space-y-4">
+    <a id="info-visit-btn" href="#" target="_blank" class="mt-5 inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl text-white font-bold text-lg hover:opacity-90 transition shadow-md">
+      <i data-lucide="external-link" style="width:18px;height:18px;"></i> 바로 시작하기
+    </a>
+
+    <div class="mt-5 grid grid-cols-1 gap-4">
+      <div class="flex flex-col items-center p-4 bg-[var(--bg)] rounded-xl">
+        <span class="text-sm font-bold text-gray-600 mb-3">📱 QR코드로 바로 접속</span>
+        <img id="info-qrcode" class="mb-3 rounded-lg hidden" alt="사이트 QR코드">
+        <button onclick="downloadInfoQR()" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-[var(--line)] rounded-lg hover:bg-gray-50 transition text-sm font-semibold w-full justify-center">
+          <i data-lucide="download" style="width:16px;height:16px;"></i> QR 이미지 다운로드
+        </button>
+      </div>
+
       <div>
-        <label class="block text-sm font-medium text-teal-700 mb-1">사이트 주소</label>
+        <label class="block text-xs font-bold text-gray-500 mb-1">사이트 주소</label>
         <div class="flex items-center gap-2">
-          <a id="info-link" href="#" target="_blank" class="flex-1 truncate text-blue-600 hover:underline bg-blue-50 px-3 py-2 rounded-lg border border-blue-100 text-sm"></a>
+          <a id="info-link" href="#" target="_blank" class="flex-1 truncate text-blue-600 hover:underline bg-blue-50 px-3 py-2 rounded-lg text-sm"></a>
           <button onclick="copyInfoUrl()" class="p-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 transition flex-shrink-0" title="주소 복사">
             <i data-lucide="copy" style="width:20px;height:20px;"></i>
           </button>
         </div>
       </div>
 
-      <div class="flex flex-col items-center justify-center p-5 bg-white rounded-xl border border-teal-100 shadow-inner min-h-[220px]" id="qr-container">
-        <span class="text-sm font-bold text-teal-700 mb-3">📱 바로 접속하는 QR코드</span>
-        <img id="info-qrcode" class="mb-4 rounded-lg shadow-sm border border-gray-100 hidden" alt="사이트 QR코드">
-        <button onclick="downloadInfoQR()" class="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-100 transition text-sm font-semibold w-full justify-center shadow-sm">
-          <i data-lucide="download" style="width:16px;height:16px;"></i> 이미지 파일로 다운로드
-        </button>
-      </div>
-
       <div id="info-extra-container" class="hidden">
-        <a id="info-extra-btn" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg hover:bg-purple-100 transition text-sm font-semibold w-full justify-center shadow-sm">
+        <a id="info-extra-btn" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg hover:bg-purple-100 transition text-sm font-semibold w-full justify-center">
           <i data-lucide="link" style="width:18px;height:18px;"></i> 추가 링크 바로가기
         </a>
       </div>
-    </div>
-
-    <div class="mt-6 text-center">
-      <a id="info-visit-btn" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-lg text-white font-bold hover:opacity-90 transition shadow-md" style="background: linear-gradient(90deg, #319795, #2c7a7b);">
-        <i data-lucide="external-link" style="width:18px;height:18px;"></i> 사이트 바로가기
-      </a>
     </div>
    </div>
   </div>
 
   <!-- 사이트 추가/수정 모달 -->
   <div id="modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto" style="background: rgba(255,255,255,0.97);">
-    <h2 class="text-xl font-bold text-teal-800 mb-4">새로운 사이트 추가</h2>
+   <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl">
+    <h2 class="text-xl font-extrabold text-teal-800 mb-4">새로운 사이트 추가</h2>
     <form id="add-form" class="space-y-4">
      <div>
-       <label for="name-input" class="block text-sm font-medium text-teal-700 mb-1">사이트명 (필수)</label>
-       <input id="name-input" type="text" placeholder="예: 캔트스탑" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+       <label for="name-input" class="block text-sm font-semibold text-gray-600 mb-1">사이트명 (필수)</label>
+       <input id="name-input" type="text" placeholder="예: 캔트스탑" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
      <div>
-       <label for="url-input" class="block text-sm font-medium text-teal-700 mb-1">URL (필수)</label>
-       <input id="url-input" type="text" placeholder="예: https://naver.com" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+       <label for="url-input" class="block text-sm font-semibold text-gray-600 mb-1">URL (필수)</label>
+       <input id="url-input" type="text" placeholder="예: https://naver.com" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
 
      <div class="grid grid-cols-2 gap-3">
        <div>
-         <label for="category-input" class="block text-sm font-medium text-teal-700 mb-1">분류</label>
-         <select id="category-input" class="w-full px-3 py-2 rounded-lg border border-teal-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></select>
+         <label for="category-input" class="block text-sm font-semibold text-gray-600 mb-1">분류</label>
+         <select id="category-input" class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></select>
        </div>
        <div>
-         <label for="subject-input" class="block text-sm font-medium text-teal-700 mb-1">과목 <span class="text-teal-500 font-normal">(과목별 보기용)</span></label>
-         <input id="subject-input" type="text" list="subject-options" placeholder="예: 수학" class="w-full px-3 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+         <label for="subject-input" class="block text-sm font-semibold text-gray-600 mb-1">과목 <span class="text-gray-400 font-normal">(과목별 보기용)</span></label>
+         <input id="subject-input" type="text" list="subject-options" placeholder="예: 수학" class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
          <datalist id="subject-options">
            <option value="국어"></option><option value="수학"></option><option value="영어"></option>
            <option value="사회"></option><option value="과학"></option><option value="체육"></option>
@@ -205,35 +272,39 @@
          </datalist>
        </div>
      </div>
-     <div id="auto-hint" class="text-xs text-teal-600 -mt-2 hidden"></div>
 
      <div>
-       <label for="icon-input" class="block text-sm font-medium text-teal-700 mb-1">아이콘 <span class="text-teal-500 font-normal">(비우면 자동)</span></label>
-       <div class="flex items-center gap-2">
-         <input id="icon-input" type="text" maxlength="4" placeholder="🙂" class="w-16 text-center text-2xl px-2 py-1 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
-         <div id="emoji-picks" class="flex flex-wrap gap-0.5"></div>
+       <label for="icon-input" class="block text-sm font-semibold text-gray-600 mb-1">아이콘 <span class="text-gray-400 font-normal">(비우면 겹치지 않게 자동 배정)</span></label>
+       <div class="flex items-start gap-3">
+         <div id="icon-preview" class="w-20 h-16 rounded-xl flex items-center justify-center text-3xl flex-shrink-0 relative overflow-hidden"></div>
+         <div class="flex-1">
+           <input id="icon-input" type="text" maxlength="4" placeholder="직접 입력 🙂" class="w-full text-center text-lg px-2 py-1.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+           <div id="auto-hint" class="text-xs text-teal-700 mt-1 hidden"></div>
+         </div>
        </div>
+       <div id="emoji-picks" class="flex flex-wrap gap-0.5 mt-2"></div>
+       <p class="text-[11px] text-gray-400 mt-1">흐린 이모지는 이미 다른 웹앱이 쓰고 있어요.</p>
      </div>
 
      <div>
-       <label for="desc-input" class="block text-sm font-medium text-teal-700 mb-1">한 줄 설명 <span class="text-teal-500 font-normal">(선택)</span></label>
-       <input id="desc-input" type="text" maxlength="60" placeholder="예: 주사위 조합으로 먼저 3줄을 완성하는 확률 게임" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+       <label for="desc-input" class="block text-sm font-semibold text-gray-600 mb-1">한 줄 설명 <span class="text-gray-400 font-normal">(카드에 보여요)</span></label>
+       <input id="desc-input" type="text" maxlength="60" placeholder="예: 주사위 조합으로 먼저 3줄을 완성하는 확률 게임" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
 
      <div>
-       <label class="block text-sm font-medium text-teal-700 mb-1">태그 <span class="text-teal-500 font-normal">(선택)</span></label>
+       <label class="block text-sm font-semibold text-gray-600 mb-1">태그 <span class="text-gray-400 font-normal">(선택)</span></label>
        <div id="tag-checks" class="flex flex-wrap gap-2"></div>
      </div>
 
      <div>
-       <label for="extra-input" class="block text-sm font-medium text-teal-700 mb-1">추가 링크 <span class="text-teal-500 font-normal">(선택)</span></label>
-       <input id="extra-input" type="text" placeholder="예: 학습지, 안내문, 관련 링크 등" class="w-full px-4 py-2 rounded-lg border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
+       <label for="extra-input" class="block text-sm font-semibold text-gray-600 mb-1">추가 링크 <span class="text-gray-400 font-normal">(선택)</span></label>
+       <input id="extra-input" type="text" placeholder="예: 학습지, 안내문, 관련 링크 등" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400">
      </div>
 
      <div id="form-error" class="text-red-500 text-sm hidden font-semibold"></div>
      <div class="flex gap-3 pt-2">
-       <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-lg border border-teal-300 text-teal-700 font-medium hover:bg-teal-50 transition">취소</button>
-       <button type="submit" id="submit-btn" class="flex-1 py-2 rounded-lg text-white font-bold hover:opacity-90 transition shadow-md" style="background:#319795;">추가하기</button>
+       <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition">취소</button>
+       <button type="submit" id="submit-btn" class="flex-1 py-2.5 rounded-lg text-white font-bold hover:opacity-90 transition shadow-md" style="background:#0f766e;">추가하기</button>
      </div>
     </form>
    </div>
@@ -241,8 +312,8 @@
 
   <!-- 삭제 확인 모달 -->
   <div id="delete-confirm" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4">
-   <div class="glass-card rounded-2xl p-6 w-full max-w-sm text-center" style="background: rgba(255,255,255,0.9);">
-    <p class="text-lg font-semibold text-gray-800 mb-4">이 사이트를 삭제할까요?</p>
+   <div class="bg-white rounded-2xl p-6 w-full max-w-sm text-center shadow-xl">
+    <p class="text-lg font-bold text-gray-800 mb-4">이 사이트를 삭제할까요?</p>
     <div class="flex gap-3">
       <button onclick="cancelDelete()" class="flex-1 py-2 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50">취소</button>
       <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600">삭제</button>
@@ -269,29 +340,30 @@
     const auth = getAuth(app);
     const sitesCollection = collection(db, "sites");
 
-    let sites = [];
+    let sites = [];          // 파이어베이스 원본
+    let enriched = [];       // 분류·아이콘·색이 붙은 목록
     let deleteTarget = null;
     let editTarget = null;
-    let viewMode = 'cat';     // 'cat' = 용도별, 'subject' = 과목별
+    let viewMode = 'cat';    // 'cat' = 용도별, 'subject' = 과목별
     try { if (localStorage.getItem('m00n-view') === 'subject') viewMode = 'subject'; } catch (e) {}
-    let filterVal = '';       // 드롭다운 선택값 ('' = 전체)
+    let filterVal = '';
     let query = '';
     window.currentInfoUrl = '';
     window.currentSiteName = '';
 
-    // ✅ 관리자 구글 계정 이메일을 여기에 적으세요 (파이어베이스 규칙에도 같은 이메일을 넣어야 합니다)
+    // ✅ 관리자 구글 계정 이메일 (파이어베이스 규칙에도 같은 이메일을 넣어야 합니다)
     const ADMIN_EMAIL = 'm00nssaem11@gmail.com';
     let isAdmin = false;
 
     // ================= 분류 설정 =================
-    // 새 분류를 만들고 싶으면 여기에 한 줄 추가하면 됩니다.
+    // hue = 카드 색의 기준 색상(0~360). 같은 분류 안에서도 웹앱마다 조금씩 다른 색이 나옵니다.
     const CATS = [
-      { key: '교과',     label: '교과 학습', icon: '📚', bg: ['#e0f2fe', '#bae6fd'], accent: '#0369a1' },
-      { key: '추리',     label: '추리·머더', icon: '🔍', bg: ['#ede9fe', '#c4b5fd'], accent: '#6d28d9' },
-      { key: '보드게임', label: '보드게임',  icon: '🎲', bg: ['#fef3c7', '#fcd34d'], accent: '#b45309' },
-      { key: '액션',     label: '체육·액션', icon: '🏃', bg: ['#dcfce7', '#86efac'], accent: '#15803d' },
-      { key: '놀이',     label: '창체·놀이', icon: '🎉', bg: ['#fce7f3', '#f9a8d4'], accent: '#be185d' },
-      { key: '학급',     label: '학급 운영', icon: '🏫', bg: ['#f1f5f9', '#cbd5e1'], accent: '#334155' },
+      { key: '교과',     label: '교과 학습', icon: '📚', hue: 205, sat: 85 },
+      { key: '추리',     label: '추리·머더', icon: '🔍', hue: 262, sat: 75 },
+      { key: '보드게임', label: '보드게임',  icon: '🎲', hue: 30,  sat: 90 },
+      { key: '액션',     label: '체육·액션', icon: '🏃', hue: 140, sat: 70 },
+      { key: '놀이',     label: '창체·놀이', icon: '🎉', hue: 330, sat: 80 },
+      { key: '학급',     label: '학급 운영', icon: '🏫', hue: 210, sat: 25 },
     ];
     const catOf = key => CATS.find(c => c.key === key) || CATS[0];
 
@@ -299,21 +371,22 @@
     const SUBJECT_ICONS = { '국어':'📖','수학':'🔢','영어':'🔤','사회':'🌏','과학':'🔬','체육':'⚽','음악':'🎵','미술':'🎨','도덕':'💛','실과':'🛠️','창체':'🎉','학급방':'🏫' };
 
     const TAG_OPTIONS = ['온라인', '로컬', '전자칠판', '1인', '2인', '다인원', '모둠'];
-    const EMOJI_PICKS = ['🎲','🃏','🔍','🕵️','📚','🧩','⚔️','🚀','🐙','🦎','⚽','🏐','🎵','🎨','🌏','🔬','🏫','⭐'];
+    const EMOJI_PICKS = ['🎲','🃏','🧩','♟️','🎴','🔍','🕵️','🗝️','📚','✏️','🔢','📐','🌏','🏯','🔬','🧪','⚔️','🛡️','🚀','🐙',
+                         '🦎','🐢','⚽','🏐','⚾','🥌','⛳','🎵','🎼','🎨','🖍️','🏫','📋','⭐','👾','🤖','💎','🌈','🔥','🍀'];
 
     // ================= 자동 분류 =================
-    // 이름에 이 단어가 들어가면 해당 분류로 추측합니다. (띄어쓰기·대소문자 무시)
-    const norm = s => (s || '').toLowerCase().replace(/[\s'’\-_!.·]/g, '');
+    const norm = s => (s || '').toLowerCase().replace(/[\s'’\-_!.·:~]/g, '');
     const BOARD_KEYWORDS = ['카멜레온','저스트원','쏘클로버','캔트스탑','cantstop','마헤','mahe','젝스님트','6nimmt',
       '도미니언','스페이스크루','더크루','갱스터','포세일','forsale','바퀴벌레','챠오챠오','차오차오','플립7','flip7',
-      '크라클','오라클','노터치','크라켄','스트라이크','가짜예술가','티켓투라이드','여름방학','클루'];
-    const ACTION_KEYWORDS = ['배구','축구','사커','봄버맨','volley','soccer','bomber'];
-    const PLAY_KEYWORDS = ['히트스터','hitster','포켓믹스','pokemix','동물원'];
+      '크라클','오라클','노터치','크라켄','스트라이크','가짜예술가','티켓투라이드','여름방학','노땡스','nothanks',
+      '디크립토','decrypto','빈요','binho'];
+    const ACTION_KEYWORDS = ['배구','축구','사커','봄버맨','volley','soccer','bomber','컬링','골프','탱크','포트리스','fortress','냥멍'];
+    const PLAY_KEYWORDS = ['히트스터','hitster','포켓믹스','pokemix','동물원','응원가','작곡'];
 
     function guessCategory(site) {
       const n = norm(site.site_name);
       const s = (site.subject || '').trim();
-      if (/머더|murder/.test(n)) return '추리';
+      if (/머더|murder|사건파일|추리|클루/.test(n)) return '추리';
       if (n === '핏' || n === 'pit' || BOARD_KEYWORDS.some(k => n.includes(k))) return '보드게임';
       if (ACTION_KEYWORDS.some(k => n.includes(k))) return '액션';
       if (PLAY_KEYWORDS.some(k => n.includes(k))) return '놀이';
@@ -323,41 +396,186 @@
       return '놀이';
     }
 
-    // 이름 키워드 → 아이콘 (위에서부터 먼저 맞는 것)
+    // ================= 아이콘 규칙 =================
+    // [이름에 들어가는 단어들, 후보 이모지들] — 위에서부터 먼저 맞는 것을 씀.
+    // 후보가 여러 개면 이미 다른 웹앱이 쓰는 이모지는 건너뜀.
     const ICON_RULES = [
-      [['캔트스탑','cantstop'],'⛰️'], [['카멜레온'],'🦎'], [['저스트원'],'💡'], [['클로버'],'🍀'],
-      [['마헤','mahe'],'🐢'], [['젝스님트','6nimmt'],'🐮'], [['도미니언'],'👑'], [['스페이스크루','더크루'],'🚀'],
-      [['갱스터'],'🕶️'], [['포세일','forsale'],'🏠'], [['바퀴벌레'],'🪳'], [['크라켄'],'🐙'], [['크라클','오라클'],'🔮'],
-      [['플립7','flip7'],'🃏'], [['티켓투라이드'],'🚂'], [['가짜예술가'],'🖌️'], [['챠오챠오','차오차오'],'🎭'],
-      [['스트라이크'],'🎳'], [['배구','volley'],'🏐'], [['축구','사커','soccer'],'⚽'], [['봄버맨','bomber'],'💣'],
-      [['히트스터','hitster'],'🎶'], [['포켓믹스','pokemix'],'⚡'], [['동물원'],'🦁'], [['여름방학'],'🌻'],
-      [['클루'],'🗝️'], [['던전'],'⚔️'], [['거울'],'🪞'], [['시간표'],'🕰️'], [['독도'],'🏝️'], [['밀정'],'🕵️'],
-      [['수사대'],'🔎'], [['타임라인'],'📜'], [['탑'],'🗼'], [['핏'],'🌾'],
+      // 보드게임
+      [['캔트스탑','cantstop'], ['⛰️','🧗']],
+      [['카멜레온','chameleon'], ['🦎']],
+      [['저스트원','justone'], ['💡']],
+      [['클로버'], ['🍀']],
+      [['마헤','mahe'], ['🐢']],
+      [['젝스님트','6nimmt'], ['🐮','🐂']],
+      [['도미니언','dominion'], ['👑','🏰']],
+      [['스페이스크루','더크루','thecrew'], ['🚀','🛰️']],
+      [['갱스터','thegang'], ['🕶️','💰']],
+      [['포세일','forsale'], ['🏠','🏘️']],
+      [['바퀴벌레'], ['🪳']],
+      [['노터치','크라켄'], ['🐙','🦑']],
+      [['크라클','오라클'], ['🔮']],
+      [['플립7','flip7'], ['🃏','7️⃣']],
+      [['노땡스','nothanks'], ['🙅','🪙']],
+      [['티켓투라이드','철도'], ['🚂','🛤️']],
+      [['가짜예술가','fakeartist'], ['🖌️','🎨']],
+      [['챠오챠오','차오차오','ciao'], ['🎭']],
+      [['스트라이크'], ['🎳']],
+      [['디크립토','decrypto','암호'], ['📻','🔐']],
+      [['빈요','binho'], ['🥅','👆']],
+      [['여름방학'], ['🌻','🏖️']],
+      // 추리
+      [['키링'], ['🗝️','🔑']],
+      [['클루','clue'], ['🗝️','🧐']],
+      [['사건파일','교실사건'], ['📁','🕵️']],
+      [['머더','murder'], ['🕵️','🩸']],
+      [['밀정'], ['🕵️','🎩']],
+      [['수사대','탐정','추리'], ['🔎','🧐']],
+      // 체육·액션
+      [['냥멍','rts','대작전'], ['🐾','🏰']],
+      [['탱크','포트리스','fortress'], ['🎯','💥']],
+      [['컬링','curling'], ['🥌']],
+      [['미니골프','골프','golf'], ['⛳','🏌️']],
+      [['헤드사커','headsoccer'], ['⚽','🦶']],
+      [['배구','volley'], ['🏐']],
+      [['축구','사커','soccer'], ['⚽','🥅']],
+      [['응원가','응원'], ['📣','⚾']],
+      [['발야구','야구','baseball'], ['⚾']],
+      [['봄버맨','bomber'], ['💣']],
+      // 창체·놀이
+      [['히트스터','hitster','kpop'], ['🎶','💿']],
+      [['작곡','compose'], ['🎼','🎹']],
+      [['포켓믹스','pokemix'], ['⚡','🥚']],
+      [['동물원','zoo','동물농장'], ['🦁','🦒']],
+      [['발명','invention','ai'], ['🤖','💡']],
+      // 교과·역사
+      [['방언','사투리'], ['🗣️','🏞️']],
+      [['멈춰버린','방탈출'], ['⏰','🚪']],
+      [['빛을되찾은','광복'], ['🌅','🕊️']],
+      [['다시만날','625','전쟁'], ['🕊️','✉️']],
+      [['한글편지','한글'], ['✉️','ㄱ']],
+      [['엽전'], ['🪙','💰']],
+      [['인생극장'], ['🎬','🎎']],
+      [['괴물탑','괴물','몬스터','monster'], ['👾','🗼']],
+      [['던전','dungeon'], ['⚔️','🛡️']],
+      [['거울'], ['🪞']],
+      [['시간표'], ['🕰️','🗓️']],
+      [['독도'], ['🏝️']],
+      [['타임라인','연표'], ['📜','⏳']],
+      [['조선','왕'], ['🏯','👑']],
+      [['역사','history'], ['🏺','📜']],
+      [['퀴즈','quiz','고사','시험'], ['❓','📝']],
+      [['타자','typing','키보드'], ['⌨️']],
+      [['구구단','곱셈'], ['✖️']],
+      [['분수'], ['🍕']],
+      [['도형','각도'], ['🔺','📐']],
+      [['지도','map'], ['🗺️']],
+      [['실험','과학'], ['🧪','⚗️']],
+      [['우주','행성','태양계'], ['🪐','🌌']],
+      [['날씨','기후'], ['⛅']],
+      [['공룡'], ['🦖']],
+      [['식물','씨앗'], ['🌱']],
+      [['단어','어휘','word'], ['📝','🔤']],
+      [['독서','책'], ['📚']],
+      [['일기'], ['📔']],
+      [['그림','drawing'], ['🖍️']],
+      [['노래','음악','리듬'], ['🎵','🥁']],
+      // 학급
+      [['뽑기','룰렛','추첨','랜덤'], ['🎰','🎡']],
+      [['자리','좌석'], ['🪑']],
+      [['타이머','시계'], ['⏱️']],
+      [['투표'], ['🗳️']],
+      [['칭찬','스티커','포인트'], ['🏅','⭐']],
+      [['급식'], ['🍱']],
+      [['알림장','공지'], ['📢']],
+      [['탑','tower'], ['🗼']],
+      [['rpg','모험'], ['🗡️','🧭']],
     ];
+    // 위 규칙에 안 걸리면 과목 → 분류 순서로 이 목록에서 안 겹치는 걸 고름
+    const SUBJECT_POOLS = {
+      '국어': ['📖','✏️','🖋️','🗒️','📔','📃'],
+      '수학': ['🔢','🧮','➗','📊','📐','🔺'],
+      '영어': ['🔤','🗽','💬','📘','🅰️'],
+      '사회': ['🌏','🏛️','🧭','🗺️','🏯','⚖️'],
+      '과학': ['🔬','🧲','🌋','🔭','🧬','🌱'],
+      '체육': ['🏃','🤸','🏸','🏓','🥏','🏆'],
+      '음악': ['🎵','🎹','🥁','🎸','🎺','🎻'],
+      '미술': ['🎨','🖍️','✂️','🖼️','🧶','🖌️'],
+      '도덕': ['💛','🤝','🌈','🫶','😊'],
+      '실과': ['🛠️','🍳','💻','🧵','🪴'],
+      '창체': ['🎉','🎈','🎪','🎁','🪁'],
+      '학급방': ['🏫','📋','📌','🔔','🗓️'],
+    };
+    const CAT_POOLS = {
+      '교과': ['📚','📗','🧠','🎓','✏️'],
+      '추리': ['🔍','🕵️','🗝️','📁','🧐','🔦'],
+      '보드게임': ['🎲','🧩','♟️','🎴','🀄','🪀','🎯','🃏','🏁'],
+      '액션': ['🎮','🕹️','🏆','⚡','🥊','🛹'],
+      '놀이': ['🎉','🎈','🎪','🎠','🪁','🎁','🌟','🍭'],
+      '학급': ['🏫','📋','📌','🗓️','🔔','📎'],
+    };
 
-    function guessIcon(site, cat) {
+    function hash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    function rotate(arr, n) { if (!arr.length) return arr; const k = n % arr.length; return [...arr.slice(k), ...arr.slice(0, k)]; }
+
+    // 한 웹앱이 가질 수 있는 아이콘 후보를 순서대로
+    function iconCandidates(site, cat) {
       const n = norm(site.site_name);
-      for (const [keys, icon] of ICON_RULES) if (keys.some(k => n.includes(k))) return icon;
-      if (cat === '교과' && SUBJECT_ICONS[site.subject]) return SUBJECT_ICONS[site.subject];
-      return catOf(cat).icon;
+      const out = [];
+      if (n === '핏' || n === 'pit') out.push('🌾', '🔔');
+      for (const [keys, icons] of ICON_RULES) if (keys.some(k => n.includes(k))) out.push(...icons);
+      const h = hash(site.site_name || '');
+      out.push(...rotate(SUBJECT_POOLS[(site.subject || '').trim()] || [], h));
+      out.push(...rotate(CAT_POOLS[cat] || [], h));
+      return [...new Set(out)];
+    }
+    function pickIcon(site, cat, used) {
+      const c = iconCandidates(site, cat);
+      return c.find(e => !used.has(e)) || c[0] || catOf(cat).icon;
     }
 
-    // 저장된 값이 있으면 그걸, 없으면 자동 추측값을 씀
-    function enrich(site) {
-      const cat = CATS.some(c => c.key === site.category) ? site.category : guessCategory(site);
-      const icon = (site.icon || '').trim() || guessIcon(site, cat);
-      const created = site.created_at && site.created_at.toMillis ? site.created_at.toMillis() : 0;
-      const isNew = created && (Date.now() - created) < 14 * 24 * 60 * 60 * 1000;
-      return { ...site, _cat: cat, _icon: icon, _new: isNew, _tags: Array.isArray(site.tags) ? site.tags : [] };
+    // 웹앱마다 고유한 색 (분류 기준색에서 이름에 따라 살짝 다르게)
+    function tone(site, cat) {
+      const c = catOf(cat);
+      const h = hash((site.site_name || '') + '#');
+      const hue = (c.hue + (h % 41) - 20 + 360) % 360;
+      return {
+        hue,
+        bg: `linear-gradient(140deg, hsl(${hue} ${c.sat}% 93%) 0%, hsl(${(hue + 14) % 360} ${c.sat}% 80%) 100%)`,
+        ink: `hsl(${hue} ${Math.min(c.sat, 70)}% 28%)`,
+        solid: `hsl(${hue} ${Math.min(c.sat, 65)}% 40%)`,
+      };
+    }
+
+    const createdMs = s => (s.created_at && s.created_at.toMillis ? s.created_at.toMillis() : 0);
+
+    // 전체 목록에 분류·아이콘·색을 붙임. 먼저 등록된 웹앱부터 아이콘을 가져가서 결과가 매번 같음.
+    function enrichAll() {
+      const order = [...sites].sort((a, b) => (createdMs(a) - createdMs(b)) || String(a.id).localeCompare(String(b.id)));
+      const used = new Set(order.map(s => (s.icon || '').trim()).filter(Boolean));
+      const now = Date.now();
+      enriched = order.map(site => {
+        const cat = CATS.some(c => c.key === site.category) ? site.category : guessCategory(site);
+        let icon = (site.icon || '').trim();
+        if (!icon) { icon = pickIcon(site, cat, used); used.add(icon); }
+        const created = createdMs(site);
+        return {
+          ...site, _cat: cat, _icon: icon, _tone: tone(site, cat),
+          _new: !!created && (now - created) < 14 * 24 * 60 * 60 * 1000,
+          _tags: Array.isArray(site.tags) ? site.tags : [],
+        };
+      });
     }
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const grad = cat => `linear-gradient(135deg, ${catOf(cat).bg[0]} 0%, ${catOf(cat).bg[1]} 100%)`;
 
     // ================= 메인 QR =================
     window.openMainQRModal = function() {
-      const mainQrImg = document.getElementById('main-qrcode');
-      if (mainQrImg) mainQrImg.classList.add('hidden');
+      const img = document.getElementById('main-qrcode');
+      img.classList.add('hidden');
       const modal = document.getElementById('main-qr-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
       if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -365,7 +583,7 @@
         if (typeof QRious === 'undefined') return;
         const currentUrl = window.location.href.split('#')[0].split('?')[0];
         const qr = new QRious({ value: currentUrl, size: 220, foreground: '#115e59', background: '#ffffff' });
-        if (mainQrImg) { mainQrImg.src = qr.toDataURL(); mainQrImg.classList.remove('hidden'); }
+        img.src = qr.toDataURL(); img.classList.remove('hidden');
       } catch (error) { console.error("메인 QR코드 생성 실패:", error); }
     };
     window.closeMainQRModal = function() {
@@ -383,13 +601,14 @@
     // ================= 상세 모달 =================
     window.openInfoModal = function(site) {
       const c = catOf(site._cat);
+      const t = site._tone;
       const badge = document.getElementById('info-subject');
       badge.textContent = `${c.icon} ${c.label}` + (site.subject && site._cat !== '학급' ? ` · ${site.subject}` : '');
-      badge.style.background = c.bg[0]; badge.style.color = c.accent;
+      badge.style.background = `hsl(${t.hue} 80% 94%)`; badge.style.color = t.ink;
 
-      const iconEl = document.getElementById('info-icon');
-      iconEl.textContent = site._icon; iconEl.style.background = grad(site._cat);
-
+      document.getElementById('info-cover').style.background = t.bg;
+      document.getElementById('info-emoji').textContent = site._icon;
+      document.getElementById('info-ghost').textContent = site._icon;
       document.getElementById('info-title').textContent = site.site_name || '';
 
       const descEl = document.getElementById('info-desc');
@@ -398,32 +617,34 @@
 
       const tagsEl = document.getElementById('info-tags');
       if (site._tags.length) {
-        tagsEl.innerHTML = site._tags.map(t => `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">${esc(t)}</span>`).join('');
+        tagsEl.innerHTML = site._tags.map(x => `<span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-gray-100 text-gray-600">${esc(x)}</span>`).join('');
         tagsEl.classList.remove('hidden');
       } else tagsEl.classList.add('hidden');
 
       const linkEl = document.getElementById('info-link');
       linkEl.textContent = site.url || '주소 없음';
       linkEl.href = site.url || '#';
-      document.getElementById('info-visit-btn').href = site.url || '#';
+      const visit = document.getElementById('info-visit-btn');
+      visit.href = site.url || '#';
+      visit.style.background = t.solid;
 
       const extraLink = (site.extra_url || site.poster_url || '').trim();
       const extraContainer = document.getElementById('info-extra-container');
-      if (extraLink !== '') { extraContainer.classList.remove('hidden'); document.getElementById('info-extra-btn').href = extraLink; }
+      if (extraLink) { extraContainer.classList.remove('hidden'); document.getElementById('info-extra-btn').href = extraLink; }
       else extraContainer.classList.add('hidden');
 
       window.currentInfoUrl = site.url || '';
       window.currentSiteName = site.site_name || '';
 
       const qrImg = document.getElementById('info-qrcode');
-      if (qrImg) qrImg.classList.add('hidden');
+      qrImg.classList.add('hidden');
       const modal = document.getElementById('info-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
       if (typeof lucide !== 'undefined') lucide.createIcons();
       try {
         if (typeof QRious === 'undefined' || !site.url) return;
-        const qr = new QRious({ value: site.url, size: 180, foreground: '#0f766e', background: '#ffffff' });
-        if (qrImg) { qrImg.src = qr.toDataURL(); qrImg.classList.remove('hidden'); }
+        const qr = new QRious({ value: site.url, size: 180, foreground: '#0f172a', background: '#ffffff' });
+        qrImg.src = qr.toDataURL(); qrImg.classList.remove('hidden');
       } catch (error) { console.error("웹앱 QR코드 생성 실패:", error); }
     };
     window.closeInfoModal = function() {
@@ -449,7 +670,6 @@
     });
 
     // ================= 관리자 (구글 로그인) =================
-    // 화면에 버튼을 보여줄지만 여기서 정하고, 실제 저장/삭제 권한은 파이어베이스 규칙이 막습니다.
     function setAdminUI() {
       document.getElementById('add-btn-container').classList.toggle('hidden', !isAdmin);
       const btn = document.getElementById('admin-btn');
@@ -480,7 +700,6 @@
       try {
         await signInWithPopup(auth, provider);
       } catch (error) {
-        // 팝업이 막힌 기기(일부 모바일/인앱 브라우저)는 페이지 이동 방식으로 로그인
         if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
           await signInWithRedirect(auth, provider);
         } else if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
@@ -490,35 +709,41 @@
       }
     };
 
-    // ================= 보기 방식 / 드롭다운 =================
+    // ================= 보기 방식 / 필터 칩 =================
     const subjOf = s => (s.subject || '').trim() || '기타';
 
-    function renderControls() {
-      document.querySelectorAll('.mode-btn').forEach(b => {
-        const on = b.dataset.mode === viewMode;
-        b.className = 'mode-btn px-5 py-1.5 rounded-full text-sm sm:text-base font-bold transition ' +
-          (on ? 'bg-white text-teal-800 shadow' : 'text-white hover:bg-white/20');
-      });
+    function orderSubjects(list) {
+      return [...SUBJECT_ORDER.filter(s => list.includes(s)),
+              ...list.filter(s => !SUBJECT_ORDER.includes(s) && s !== '기타'),
+              ...(list.includes('기타') ? ['기타'] : [])];
+    }
 
-      const all = sites.map(enrich);
-      const sel = document.getElementById('filter-select');
-      let opts = [`<option value="">전체 보기 (${all.length})</option>`];
-      let keys = [];
+    function renderControls() {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === viewMode));
+      document.getElementById('total-count').textContent = enriched.length ? `· 웹앱 ${enriched.length}개` : '';
+
+      const chips = [{ key: '', label: '전체', icon: '✨', cnt: enriched.length }];
       if (viewMode === 'cat') {
         CATS.forEach(c => {
-          const cnt = all.filter(s => s._cat === c.key).length;
-          if (cnt) { keys.push(c.key); opts.push(`<option value="${c.key}">${c.icon} ${c.label} (${cnt})</option>`); }
+          const cnt = enriched.filter(s => s._cat === c.key).length;
+          if (cnt) chips.push({ key: c.key, label: c.label, icon: c.icon, cnt });
         });
       } else {
-        orderSubjects([...new Set(all.map(subjOf))]).forEach(sub => {
-          const cnt = all.filter(s => subjOf(s) === sub).length;
-          keys.push(sub);
-          opts.push(`<option value="${esc(sub)}">${SUBJECT_ICONS[sub] || '📁'} ${esc(sub)} (${cnt})</option>`);
+        orderSubjects([...new Set(enriched.map(subjOf))]).forEach(sub => {
+          chips.push({ key: sub, label: sub, icon: SUBJECT_ICONS[sub] || '📁', cnt: enriched.filter(s => subjOf(s) === sub).length });
         });
       }
-      sel.innerHTML = opts.join('');
-      if (!keys.includes(filterVal)) filterVal = '';
-      sel.value = filterVal;
+      if (!chips.some(c => c.key === filterVal)) filterVal = '';
+
+      const row = document.getElementById('chip-row');
+      row.innerHTML = chips.map(c => `
+        <button data-key="${esc(c.key)}" class="chip ${c.key === filterVal ? 'on' : ''} px-3.5 py-1.5 rounded-full text-sm font-bold">
+          ${c.icon} ${esc(c.label)} <span class="cnt">${c.cnt}</span>
+        </button>`).join('');
+      row.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+        filterVal = b.dataset.key;
+        renderControls(); renderCards();
+      }));
     }
 
     document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
@@ -527,93 +752,94 @@
       try { localStorage.setItem('m00n-view', viewMode); } catch (e) {}
       renderAll();
     }));
-    document.getElementById('filter-select').addEventListener('change', e => { filterVal = e.target.value; renderCards(); });
 
-    function orderSubjects(list) {
-      return [...SUBJECT_ORDER.filter(s => list.includes(s)),
-              ...list.filter(s => !SUBJECT_ORDER.includes(s) && s !== '기타'),
-              ...(list.includes('기타') ? ['기타'] : [])];
-    }
-
-    // ================= 타일 =================
+    // ================= 카드 =================
     function makeTile(site) {
+      const c = catOf(site._cat);
+      const t = site._tone;
+      const label = viewMode === 'subject' ? `${c.icon} ${c.label}` : (site._cat === '교과' && site.subject ? site.subject : '');
+      const sub = site.desc || (site.subject && site._cat !== '학급' ? `${c.label} · ${site.subject}` : c.label);
       const tile = document.createElement('div');
-      tile.className = 'tile relative bg-white/95 rounded-2xl p-2.5 sm:p-3 cursor-pointer shadow-sm flex flex-col items-center text-center';
+      tile.className = 'tile';
       tile.innerHTML = `
-        ${site._new ? '<span class="new-badge">NEW</span>' : ''}
-        <div class="action-btns absolute -top-2 -right-2 gap-1 z-10 ${isAdmin ? 'flex' : 'hidden'}">
-          <button class="edit-btn w-7 h-7 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow">✎</button>
-          <button class="delete-btn w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow">×</button>
+        <div class="cover" style="background:${t.bg}">
+          ${site._new ? '<span class="new-badge">NEW</span>' : ''}
+          <div class="admin-btns ${isAdmin ? 'flex' : 'hidden'}">
+            <button class="edit-btn bg-blue-500 hover:bg-blue-600">✎</button>
+            <button class="delete-btn bg-red-500 hover:bg-red-600">×</button>
+          </div>
+          <span class="cover-ghost2">${esc(site._icon)}</span>
+          <span class="cover-ghost">${esc(site._icon)}</span>
+          <span class="cover-emoji">${esc(site._icon)}</span>
+          ${label ? `<span class="cover-label" style="color:${t.ink}">${esc(label)}</span>` : ''}
         </div>
-        <div class="icon-box w-full" style="background:${grad(site._cat)}">${esc(site._icon)}</div>
-        <div class="tile-name mt-2 text-sm sm:text-[15px] font-bold text-teal-900">${esc(site.site_name)}</div>
+        <div class="tile-body">
+          <div class="tile-name">${esc(site.site_name)}</div>
+          <div class="tile-desc">${esc(sub)}</div>
+          ${site._tags.length ? `<div class="tile-tags">${site._tags.slice(0, 3).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
+        </div>
       `;
       tile.addEventListener('click', () => window.openInfoModal(site));
       tile.querySelector('.edit-btn').addEventListener('click', e => { e.stopPropagation(); openEdit(site); });
       tile.querySelector('.delete-btn').addEventListener('click', e => {
         e.stopPropagation();
         deleteTarget = site;
-        document.getElementById('delete-confirm').classList.remove('hidden');
-        document.getElementById('delete-confirm').classList.add('flex');
+        const m = document.getElementById('delete-confirm');
+        m.classList.remove('hidden'); m.classList.add('flex');
       });
       return tile;
     }
 
-    function makeSection(title, accent, list) {
+    function makeSection(title, color, list) {
       const section = document.createElement('section');
-      section.className = 'mb-8';
+      section.className = 'mb-10';
       section.innerHTML = `
-        <div class="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-white/90 shadow-sm">
-          <h2 class="text-base sm:text-lg font-bold" style="color:${accent}">${title}</h2>
-          <span class="text-xs font-bold text-gray-400">${list.length}</span>
+        <div class="sec-head">
+          <span class="sec-dot" style="background:${color}"></span>
+          <h2 class="text-lg sm:text-xl font-extrabold">${title}</h2>
+          <span class="text-sm font-bold text-gray-400">${list.length}</span>
+          <span class="sec-line"></span>
         </div>`;
       const g = document.createElement('div');
-      g.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4';
+      g.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4';
       list.forEach(s => g.appendChild(makeTile(s)));
       section.appendChild(g);
       return section;
     }
-
-    const byNew = (a, b) => {
-      const ta = a.created_at && a.created_at.toMillis ? a.created_at.toMillis() : 0;
-      const tb = b.created_at && b.created_at.toMillis ? b.created_at.toMillis() : 0;
-      return tb - ta;
-    };
+    const catColor = key => { const c = catOf(key); return `hsl(${c.hue} ${Math.min(c.sat, 70)}% 50%)`; };
+    const byNew = (a, b) => createdMs(b) - createdMs(a);
+    const byName = (a, b) => (a.site_name || '').localeCompare(b.site_name || '', 'ko');
 
     function renderCards() {
       const grid = document.getElementById('card-grid');
       grid.innerHTML = '';
-      let list = sites.map(enrich);
+      let list = [...enriched];
 
-      // 검색: 분류와 상관없이 전체에서 찾음
       if (query) {
         const q = norm(query);
         list = list.filter(s => norm([s.site_name, s.desc, s.subject, catOf(s._cat).label, ...s._tags].join(' ')).includes(q));
-        if (!list.length) { grid.innerHTML = '<div class="text-center py-12 text-white text-lg font-semibold">찾는 웹앱이 없어요.</div>'; return; }
-        grid.appendChild(makeSection(`🔎 검색 결과`, '#0f766e', list));
+        if (!list.length) { grid.innerHTML = '<div class="text-center py-16 text-gray-500 text-lg font-semibold">찾는 웹앱이 없어요. 🥲</div>'; return; }
+        grid.appendChild(makeSection('🔎 검색 결과', '#0f766e', list.sort(byName)));
         return;
       }
-
-      if (!list.length) { grid.innerHTML = '<div class="text-center py-12 text-white text-lg">등록된 사이트가 없습니다.</div>'; return; }
+      if (!list.length) { grid.innerHTML = sites.length ? '' : '<div class="text-center py-16 text-gray-500 text-lg">등록된 사이트가 없습니다.</div>'; return; }
 
       if (viewMode === 'cat') {
         if (filterVal) {
           const c = catOf(filterVal);
-          grid.appendChild(makeSection(`${c.icon} ${c.label}`, c.accent, list.filter(s => s._cat === c.key)));
+          grid.appendChild(makeSection(`${c.icon} ${c.label}`, catColor(c.key), list.filter(s => s._cat === c.key).sort(byNew)));
           return;
         }
-        // 전체: 새로 추가된 것 + 용도별 섹션
         const fresh = list.filter(s => s._new).sort(byNew);
-        if (fresh.length) grid.appendChild(makeSection('✨ 새로 추가', '#dc2626', fresh));
+        if (fresh.length) grid.appendChild(makeSection('✨ 새로 추가', '#ef4444', fresh));
         CATS.forEach(c => {
-          const sub = list.filter(s => s._cat === c.key);
-          if (sub.length) grid.appendChild(makeSection(`${c.icon} ${c.label}`, c.accent, sub));
+          const sub = list.filter(s => s._cat === c.key).sort(byNew);
+          if (sub.length) grid.appendChild(makeSection(`${c.icon} ${c.label}`, catColor(c.key), sub));
         });
       } else {
-        // 과목별: 타일 색은 용도 색 그대로라 과목 안에서도 게임/학습 구분이 됨
         const subs = filterVal ? [filterVal] : orderSubjects([...new Set(list.map(subjOf))]);
         subs.forEach(sub => {
-          const inSub = list.filter(s => subjOf(s) === sub);
+          const inSub = list.filter(s => subjOf(s) === sub).sort(byNew);
           if (inSub.length) grid.appendChild(makeSection(`${SUBJECT_ICONS[sub] || '📁'} ${esc(sub)}`, '#0f766e', inSub));
         });
       }
@@ -628,6 +854,7 @@
 
     onSnapshot(sitesCollection, (snapshot) => {
       sites = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      enrichAll();
       document.getElementById('loading').classList.add('hidden');
       renderAll();
     }, (error) => {
@@ -651,7 +878,7 @@
     catSelect.innerHTML = '<option value="">자동으로</option>' + CATS.map(c => `<option value="${c.key}">${c.icon} ${c.label}</option>`).join('');
 
     document.getElementById('tag-checks').innerHTML = TAG_OPTIONS.map(t => `
-      <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-teal-200 text-sm text-teal-800 cursor-pointer has-[:checked]:bg-teal-600 has-[:checked]:text-white has-[:checked]:border-teal-600 transition">
+      <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-gray-200 text-sm text-gray-700 cursor-pointer has-[:checked]:bg-teal-700 has-[:checked]:text-white has-[:checked]:border-teal-700 transition">
         <input type="checkbox" value="${t}" class="hidden tag-check"> ${t}
       </label>`).join('');
 
@@ -659,15 +886,29 @@
     document.getElementById('emoji-picks').innerHTML = EMOJI_PICKS.map(e => `<button type="button" class="emoji-pick">${e}</button>`).join('');
     document.querySelectorAll('.emoji-pick').forEach(b => b.addEventListener('click', () => { iconInput.value = b.textContent; updateHint(); }));
 
-    // 입력하는 동안 "자동으로" 선택 시 어떤 분류·아이콘이 될지 미리 보여줌
+    // 지금 수정 중인 웹앱을 뺀 나머지가 쓰는 아이콘
+    function usedIconsExcept(id) {
+      return new Set(enriched.filter(s => s.id !== id).map(s => s._icon));
+    }
+
     function updateHint() {
       const hint = document.getElementById('auto-hint');
+      const preview = document.getElementById('icon-preview');
       const name = document.getElementById('name-input').value.trim();
-      if (!name) { hint.classList.add('hidden'); return; }
-      const probe = { site_name: name, subject: document.getElementById('subject-input').value.trim() };
+      const used = usedIconsExcept(editTarget && editTarget.id);
+      document.querySelectorAll('.emoji-pick').forEach(b => b.classList.toggle('used', used.has(b.textContent)));
+
+      const probe = { site_name: name || '새 웹앱', subject: document.getElementById('subject-input').value.trim() };
       const cat = catSelect.value || guessCategory(probe);
-      const icon = iconInput.value.trim() || guessIcon(probe, cat);
-      hint.textContent = `이렇게 보여요 → ${icon} ${catOf(cat).label}${catSelect.value ? '' : ' (자동 분류)'}`;
+      const manual = iconInput.value.trim();
+      const icon = manual || pickIcon(probe, cat, used);
+      preview.style.background = tone(probe, cat).bg;
+      preview.textContent = icon;
+
+      if (!name) { hint.classList.add('hidden'); return; }
+      let msg = `${catOf(cat).label}${catSelect.value ? '' : ' (자동 분류)'} · ${manual ? '직접 고른 아이콘' : '자동 아이콘'}`;
+      if (manual && used.has(manual)) msg += ' — ⚠️ 다른 웹앱과 겹쳐요';
+      hint.textContent = msg;
       hint.classList.remove('hidden');
     }
     ['name-input', 'subject-input', 'icon-input'].forEach(id => document.getElementById(id).addEventListener('input', updateHint));
@@ -688,12 +929,12 @@
       document.querySelector('#modal h2').textContent = '사이트 수정';
       document.getElementById('submit-btn').textContent = '수정하기';
       window.openModal();
-      updateHint();
     }
 
     window.openModal = function() {
       document.getElementById('modal').classList.remove('hidden');
       document.getElementById('modal').classList.add('flex');
+      updateHint();
     };
 
     window.closeModal = function() {
@@ -719,14 +960,13 @@
       let url = document.getElementById('url-input').value.trim();
       const subject = document.getElementById('subject-input').value.trim();
       let extra_url = document.getElementById('extra-input').value.trim();
-      const icon = iconInput.value.trim();
+      const icon = iconInput.value.trim();   // 비워 두면 저장하지 않고 화면에서 자동 배정
       const desc = document.getElementById('desc-input').value.trim();
       const tags = [...document.querySelectorAll('.tag-check:checked')].map(cb => cb.value);
       const mode = document.getElementById('add-form').dataset.mode || 'add';
 
       if (!site_name || !url) { showFormError('사이트명과 URL은 꼭 입력해주세요.'); return; }
 
-      // "자동으로"면 추측한 분류를 저장해 고정
       const category = catSelect.value || guessCategory({ site_name, subject });
       if (category === '교과' && !subject) { showFormError('교과 학습은 과목을 입력해주세요.'); return; }
 
@@ -759,8 +999,8 @@
 
     window.cancelDelete = function() {
       deleteTarget = null;
-      document.getElementById('delete-confirm').classList.add('hidden');
-      document.getElementById('delete-confirm').classList.remove('flex');
+      const m = document.getElementById('delete-confirm');
+      m.classList.add('hidden'); m.classList.remove('flex');
     };
     window.confirmDelete = async function() {
       if (!deleteTarget) return;
@@ -777,7 +1017,6 @@
   <!-- ✅ 자동 업데이트 확인: 깃허브에 새 파일을 올리면 저장된 옛날 화면 대신 최신 화면으로 바꿔 줌 -->
   <script>
     (function () {
-      // 주소에 붙은 ?v=... 는 확인용이라 화면 주소에서는 지워 둠
       if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 
       function hash(str) {
@@ -789,22 +1028,19 @@
       async function checkUpdate() {
         try {
           const path = location.pathname;
-          // 서버의 최신 파일 (저장본을 거치지 않도록 매번 다른 주소로 요청)
           const fresh = await (await fetch(path + '?_=' + Date.now(), { cache: 'no-store' })).text();
-          // 지금 브라우저가 저장해 둔 파일
           const cached = await (await fetch(path, { cache: 'force-cache' })).text();
           if (fresh === cached) return;
 
           const key = 'm00n-updated-' + hash(fresh);
           try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
 
-          await fetch(path, { cache: 'reload' });            // 저장본을 최신으로 교체
-          location.replace(path + '?v=' + Date.now());        // 최신 화면으로 다시 열기
+          await fetch(path, { cache: 'reload' });
+          location.replace(path + '?v=' + Date.now());
         } catch (e) { /* 오프라인 등은 그냥 넘어감 */ }
       }
 
       checkUpdate();
-      // 탭을 오래 켜 두었다가 다시 볼 때도 확인
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
     })();
   </script>
