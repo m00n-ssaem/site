@@ -659,15 +659,7 @@
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
     };
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        window.closeModal(); window.closeInfoModal(); window.closeMainQRModal(); window.cancelDelete();
-        filterVal = ''; query = '';
-        document.getElementById('search-input').value = '';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        renderAll();
-      }
-    });
+    // (다른 탭에 다녀와도 열어 둔 창·검색·필터·스크롤 위치를 그대로 유지합니다)
 
     // ================= 관리자 (구글 로그인) =================
     function setAdminUI() {
@@ -1031,6 +1023,12 @@
           const fresh = await (await fetch(path + '?_=' + Date.now(), { cache: 'no-store' })).text();
           const cached = await (await fetch(path, { cache: 'force-cache' })).text();
           if (fresh === cached) return;
+
+          // 창이 열려 있거나 검색 중이면 지금은 새로고침하지 않음 (다음에 돌아올 때 다시 확인)
+          const busy = ['modal', 'info-modal', 'main-qr-modal', 'delete-confirm']
+            .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+          const searching = (document.getElementById('search-input') || {}).value;
+          if (busy || searching) return;
 
           const key = 'm00n-updated-' + hash(fresh);
           try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
